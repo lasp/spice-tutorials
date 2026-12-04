@@ -1,8 +1,8 @@
 ---
 title: "Session 2: Time"
 subtitle: "Why a spacecraft needs an SCLK kernel"
-author: "SPICE Book Club · LASP"
-footer: "SPICE Book Club · Session 2: Time"
+author: "LASP SPICE Tutorials"
+footer: "LASP SPICE Tutorials · Session 2: Time"
 ---
 
 ```{python}

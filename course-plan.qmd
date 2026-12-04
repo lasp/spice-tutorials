@@ -1,6 +1,6 @@
 ---
 title: "Course Plan"
-subtitle: "SPICE Book Club"
+subtitle: "LASP SPICE Tutorials"
 toc: true
 ---
 
@@ -9,7 +9,7 @@ Seven sessions take developers from "what is a kernel" to computing instrument g
 ## Overview
 
 - **Audience:** LASP developers comfortable in Python; little or no prior SPICE internals knowledge.
-- **Format:** book club. Participants read before each session; the session itself is ~60 minutes: 10 min Q&A on the previous notebook, 20 min background talk, 25 min discussion of the reading, 5 min preview. Notebooks are homework, done in the week after each session alongside the next reading.
+- **Format:** workshop series. Participants read before each session; the session itself is ~60 minutes: 10 min Q&A on the previous notebook, 20 min background talk, 25 min discussion of the reading, 5 min preview. Notebooks are homework, done in the week after each session alongside the next reading.
 - **Cadence:** every two weeks; seven sessions total (six core, one advanced and optional).
 - **The gap this fills:** NAIF's tutorials explain *how* to use SPICE but rarely *why* the data look the way they do. Each session adds a primer on that missing context: how spacecraft keep time, why light-time matters, the linear algebra behind frames, and how attitude is measured on board.
 - **Running example:** MAVEN, a LASP-operated mission with public kernels (SCLK, SPK, CK, FK, IK) on the NAIF server. Using one real spacecraft throughout ties the abstractions to data people recognize.
@@ -256,7 +256,7 @@ spice-tutorials/
   index.qmd            # landing page: schedule, reading list, launch badges
   course-plan.qmd      # this plan
   requirements.txt     # spiceypy, numpy, matplotlib, plotly, ipywidgets, jupyter
-  spiceclub/kernels.py # download + cache kernels by URL, verify size
+  spicetutorials/kernels.py # download + cache kernels by URL, verify size
   kernels/*.tm         # meta-kernels per session
   slides/01_kernels.qmd ... 07_making_kernels.qmd   # reveal.js decks
   primers/             # background primers (.qmd)

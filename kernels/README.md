@@ -7,12 +7,12 @@ Fetch the generic kernels (LSK, PCK, `de440s.bsp`) into this folder from
 the repo root, or from any subfolder of it:
 
 ```bash
-python -c "from spiceclub import kernels; kernels.generic()"
+python -c "from spicetutorials import kernels; kernels.generic()"
 ```
 
-`spiceclub.kernels` caches into this folder when run inside a checkout,
-otherwise into `~/spiceclub_kernels` (Colab). Set `SPICECLUB_KERNELS` to use
-another folder, or `SPICECLUB_NAIF_URL` to use a mirror of NAIF's `/pub/naif/`.
+`spicetutorials.kernels` caches into this folder when run inside a checkout,
+otherwise into `~/spicetutorials_kernels` (Colab). Set `SPICETUTORIALS_KERNELS` to use
+another folder, or `SPICETUTORIALS_NAIF_URL` to use a mirror of NAIF's `/pub/naif/`.
 
 | Meta-kernel | Session | Contents |
 |---|---|---|

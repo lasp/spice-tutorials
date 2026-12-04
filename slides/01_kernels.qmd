@@ -1,8 +1,8 @@
 ---
 title: "Session 1: Architecture and kernels"
 subtitle: "What problem is SPICE solving?"
-author: "SPICE Book Club · LASP"
-footer: "SPICE Book Club · Session 1: Architecture and kernels"
+author: "LASP SPICE Tutorials"
+footer: "LASP SPICE Tutorials · Session 1: Architecture and kernels"
 ---
 
 ```{python}

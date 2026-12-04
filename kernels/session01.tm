@@ -1,15 +1,15 @@
 KPL/MK
 
-Meta-kernel for SPICE Book Club Session 1.
+Meta-kernel for LASP SPICE Tutorials Session 1.
 
 Paths are relative to the directory SPICE is called from, NOT to this file.
 '../kernels' works when your working directory is notebooks/ or slides/ in
 the spice-tutorials repo. From anywhere else, edit PATH_VALUES (or let
-spiceclub.kernels.write_metakernel() write one with absolute paths).
+spicetutorials.kernels.write_metakernel() write one with absolute paths).
 
 Fetch the files first:
 
-   from spiceclub import kernels
+   from spicetutorials import kernels
    kernels.generic()
 
    File               Type   Contents

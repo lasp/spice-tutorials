@@ -7,7 +7,7 @@ project:
     - slides/*.qmd
 
 website:
-  title: "SPICE Book Club"
+  title: "LASP SPICE Tutorials"
   navbar:
     left:
       - href: index.qmd

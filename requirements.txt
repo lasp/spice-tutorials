@@ -1,4 +1,4 @@
-# Environment for Binder and local runs. Colab installs only spiceclub (which pulls in spiceypy).
+# Environment for Binder and local runs. Colab installs only spicetutorials (which pulls in spiceypy).
 spiceypy>=6
 numpy
 matplotlib

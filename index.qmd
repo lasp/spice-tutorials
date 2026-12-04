@@ -1,8 +1,9 @@
 ---
-title: "SPICE Book Club"
+title: "LASP SPICE Tutorials"
+subtitle: "A workshop series on NAIF SPICE for LASP developers"
 ---
 
-A seven-session, biweekly reading group on the NAIF SPICE toolkit for LASP developers,
+Seven biweekly sessions on the NAIF SPICE toolkit,
 using MAVEN as the running example. See the [Course Plan](course-plan.qmd) for readings,
 background topics and notebooks for each session.
 

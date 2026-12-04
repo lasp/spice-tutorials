@@ -1,21 +1,21 @@
-"""Download and cache public SPICE kernels for the SPICE Book Club notebooks.
+"""Download and cache public SPICE kernels for the LASP SPICE Tutorials notebooks.
 
 Kernels come from the NAIF server and are cached on local disk, so each file is
 downloaded once. Works the same in Colab, Binder and a local checkout.
 
 Typical use::
 
-    from spiceclub import kernels
+    from spicetutorials import kernels
     lsk = kernels.fetch("generic_kernels/lsk/naif0012.tls")
     fk  = kernels.maven("fk")          # newest MAVEN frames kernel
     paths = kernels.generic()          # dict of the generic LSK, PCK and planet SPK
 
 Where kernels are cached, first match wins:
 
-1. the ``SPICECLUB_KERNELS`` environment variable;
+1. the ``SPICETUTORIALS_KERNELS`` environment variable;
 2. the ``kernels/`` folder of a spice-tutorials checkout (found by walking up
    from the current directory);
-3. ``~/spiceclub_kernels``.
+3. ``~/spicetutorials_kernels``.
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-#: NAIF's public kernel server; set SPICECLUB_NAIF_URL to use a mirror.
-NAIF = os.environ.get("SPICECLUB_NAIF_URL", "https://naif.jpl.nasa.gov/pub/naif/").rstrip("/") + "/"
+#: NAIF's public kernel server; set SPICETUTORIALS_NAIF_URL to use a mirror.
+NAIF = os.environ.get("SPICETUTORIALS_NAIF_URL", "https://naif.jpl.nasa.gov/pub/naif/").rstrip("/") + "/"
 MAVEN_KERNELS = NAIF + "MAVEN/kernels/"
 
 #: Generic kernels used from Session 1 on.
@@ -45,12 +45,12 @@ MAVEN = {
     "sclk": ("sclk/", r"MVN_SCLKSCET\.\d+\.tsc"),
 }
 
-_USER_AGENT = "spiceclub/0.1 (+https://github.com/lasp/spice-tutorials)"
+_USER_AGENT = "spicetutorials/0.1 (+https://github.com/lasp/spice-tutorials)"
 
 
 def cache_dir() -> Path:
     """Return (and create) the directory where kernels are cached."""
-    env = os.environ.get("SPICECLUB_KERNELS")
+    env = os.environ.get("SPICETUTORIALS_KERNELS")
     if env:
         path = Path(env).expanduser()
     else:
@@ -61,7 +61,7 @@ def cache_dir() -> Path:
                 path = candidate
                 break
         if path is None:
-            path = Path.home() / "spiceclub_kernels"
+            path = Path.home() / "spicetutorials_kernels"
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -167,7 +167,7 @@ def write_metakernel(path: str | os.PathLike, kernels: list[str | os.PathLike],
     body = "\n".join(f"      '{e}'" for e in entries)
     text = (
         "KPL/MK\n\n"
-        f"{comment or 'Meta-kernel written by spiceclub.kernels.write_metakernel.'}\n\n"
+        f"{comment or 'Meta-kernel written by spicetutorials.kernels.write_metakernel.'}\n\n"
         "\\begindata\n\n"
         f"   PATH_VALUES  = ( '{kdir.resolve().as_posix()}' )\n"
         "   PATH_SYMBOLS = ( 'KERNELS' )\n\n"
