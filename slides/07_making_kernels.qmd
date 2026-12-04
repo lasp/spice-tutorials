@@ -1,0 +1,17 @@
+---
+title: "Session 7: Making kernels"
+subtitle: "Where kernels come from"
+author: "LASP SPICE Tutorials"
+footer: "LASP SPICE Tutorials · Session 7: Making kernels"
+---
+
+## Placeholder: planned content {.smaller .scrollable}
+
+::: {.small .muted}
+Draft deck. Each point below becomes one or more slides; the deck then ends with a reading map and "Before the next meeting" (see the course plan).
+:::
+
+- **Production pipelines.** Tracking data → navigation solution → SPK; attitude telemetry → CK; time correlation → SCLK; alignment calibration → FK. Who owns each step for LASP missions vs. JPL navigation or the spacecraft vendor.
+- **Design choices.** SPK and CK types, interpolation degree, segment boundaries, and file size vs. accuracy.
+- **Quaternion conventions when writing CKs**, revisiting Session 4.
+- **Validation and provenance.** Comments as metadata, version and naming conventions, and checks such as `spkdiff`, `frmdiff` and `ckbrief` before a kernel enters a pipeline.

@@ -1,0 +1,18 @@
+---
+title: "Session 6: Derived geometry and event finding"
+subtitle: "From vectors to answers"
+author: "LASP SPICE Tutorials"
+footer: "LASP SPICE Tutorials · Session 6: Derived geometry and event finding"
+---
+
+## Placeholder: planned content {.smaller .scrollable}
+
+::: {.small .muted}
+Draft deck. Each point below becomes one or more slides; the deck then ends with a reading map and "Before the next meeting" (see the course plan).
+:::
+
+- **Shape models.** Triaxial ellipsoids (PCK radii) vs. plate models (DSK); where each is good enough.
+- **Surface geometry.** Sub-observer and sub-solar points, ray–surface intercepts, and the incidence, emission and phase angles every remote-sensing scientist asks for.
+- **Searching over time.** GF treats geometry as a function of time and finds when a condition holds: root-finding with a step size you must choose. Too large a step misses short events.
+- **Errors as information.** SPICE's error subsystem, `SpiceyError` in Python, and reading a traceback to find the missing kernel.
+- **Toolkit utilities as debugging tools:** `brief`, `ckbrief`, `chronos`, `spacit`, `spkdiff`.

@@ -218,26 +218,28 @@ Bodies included:
 Point at the body list: Mars barycenter (4) is there, Mars itself (499) is not. The comments told you that before any code failed. That is the hook for the barycenter discussion in Session 3. In spk/planets the readme files are named aareadme_de430-de431.txt and aa_summaries.txt, so "aa*" is the pattern to look for.
 :::
 
-## Reading guide for this session
+## Reading map
 
-| NAIF tutorial | Read for |
-|---|---|
-| [03 Overview](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/03_spice_overview.pdf){target="_blank" preview-link="false"} | the "why" behind today's slides |
-| [05 Conventions](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/05_conventions.pdf){target="_blank" preview-link="false"} (slides 4, 7–9), [06 NAIF IDs](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/06_naif_ids.pdf){target="_blank" preview-link="false"} | text vs. binary kernels, file extensions, synonyms; NAIF IDs |
-| [08 Intro to toolkit](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/08_intro_to_toolkit.pdf){target="_blank" preview-link="false"}, [14 API headers](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/14_using_module_headers.pdf){target="_blank" preview-link="false"} | how to read a function's documentation |
-| [12 Kernels](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/12_intro_to_kernels.pdf){target="_blank" preview-link="false"}, [13 Comments](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/13_comments_in_kernels.pdf){target="_blank" preview-link="false"} | kernel types, meta-kernels, comment areas |
+| Read | Look for | Notebook 01 |
+|---|---|---|
+| [03 Overview](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/03_spice_overview.pdf){target="_blank" preview-link="false"} | how the kernel types fit together; compare with "Who knows what" | — |
+| [05 Conventions](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/05_conventions.pdf){target="_blank" preview-link="false"} slides 4, 7–9 | text vs. binary kernels, file extensions; keep slide 7 as a glossary | §2–3 |
+| [12 Kernels](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/12_intro_to_kernels.pdf){target="_blank" preview-link="false"} | meta-kernel syntax, load order and priority, `kclear` | §3 |
+| [06 NAIF IDs](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/06_naif_ids.pdf){target="_blank" preview-link="false"} | ID ranges: barycenters, planets, moons, spacecraft, instruments | §4 |
+| [13 Comments](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/13_comments_in_kernels.pdf){target="_blank" preview-link="false"} | where comments live in text vs. binary kernels | §6 |
+| [08 Intro to toolkit](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/08_intro_to_toolkit.pdf){target="_blank" preview-link="false"}, [14 API headers](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/14_using_module_headers.pdf){target="_blank" preview-link="false"} | how to read a routine's header: inputs, outputs, exceptions | §7 |
 
 ::: {.small .muted}
 Numbering follows NAIF's current [tutorials page](https://naif.jpl.nasa.gov/naif/tutorials.html){target="_blank" preview-link="false"}. Skim [01](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/01_welcome_to_tutorials.pdf){target="_blank" preview-link="false"}, [07](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/07_installing_toolkit.pdf){target="_blank" preview-link="false"} and [11](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/11_preparing_for_programming.pdf){target="_blank" preview-link="false"} for installation only; in Python, `pip install spiceypy` replaces them.
 :::
 
-## Before next session
+## Before the next meeting
 
-**Homework:** notebook `01_kernels_and_ids` — install check, generic kernels, a hand-written meta-kernel, NAIF IDs, Earth–Moon distance, comments and coverage, MAVEN's instrument IDs.
+**Read** the tutorials on the reading map, in that order.
 
-**Reading for Session 2:** tutorial 04 slides 4–13 (time concepts), then 15 (time) and 16 (LSK and SCLK).
+**Do** notebook `01_kernels_and_ids`: install check, generic kernels, a hand-written meta-kernel, NAIF IDs, Earth–Moon distance, comments and coverage, MAVEN's instrument IDs.
 
-**Discussion now**
+**Think about** (we open the next meeting with these):
 
 - Which kernel types does your current project touch, even indirectly?
 - Why integer IDs internally? What breaks if two kernels disagree on a name–ID mapping?

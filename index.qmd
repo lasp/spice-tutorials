@@ -3,11 +3,13 @@ title: "LASP SPICE Tutorials"
 subtitle: "A workshop series on NAIF SPICE for LASP developers"
 ---
 
-Seven biweekly sessions on the NAIF SPICE toolkit,
-using MAVEN as the running example. See the [Course Plan](course-plan.qmd) for readings,
-background topics and notebooks for each session.
+Seven sessions on the NAIF SPICE toolkit, meeting every two weeks,
+using MAVEN as the running example. Each session runs **primer deck → NAIF reading → notebook**:
+the deck is presented live, then you do the reading and the notebook before the next meeting.
+See the [Course Plan](course-plan.qmd) for the schedule, readings and notebooks.
+Session 1 is self-study: go through its deck, reading map and notebook before Meeting 1.
 
-| # | Theme | Slides | Notebook |
+| # | Theme | Primer deck | Notebook |
 |---|-------|--------|----------|
 | 1 | SPICE architecture and kernels | [Session 1](slides/01_kernels.qmd) | [01_kernels_and_ids](https://colab.research.google.com/github/lasp/spice-tutorials/blob/main/notebooks/01_kernels_and_ids.ipynb) |
 | 2 | Time | [Session 2: Time](slides/02_time.qmd) | *coming soon* |

@@ -1,0 +1,26 @@
+---
+title: "Session 3: Ephemerides (SPK)"
+subtitle: "Positions as data"
+author: "LASP SPICE Tutorials"
+footer: "LASP SPICE Tutorials · Session 3: Ephemerides (SPK)"
+---
+
+## Placeholder: planned content {.smaller .scrollable}
+
+::: {.small .muted}
+Draft deck. Each point below becomes one or more slides; the deck then ends with a reading map and "Before the next meeting" (see the course plan).
+:::
+
+- **State vectors.** Position + velocity relative to a center, in a frame, at a time. Every SPK query has all four parts; most bugs come from getting one implicitly wrong.
+- **Where trajectories come from.** Navigation teams fit orbits to radiometric tracking (range, Doppler, delta-DOR) and propagate forward; planetary ephemerides (DE440) are fits to decades of observations.
+- **Storing a trajectory.** Segments of Chebyshev polynomials (planets), Hermite or Lagrange interpolation of discrete states (spacecraft), or two-line elements (Earth orbiters). Accuracy vs. file size trade-offs.
+- **The center chain.** MAVEN relative to Mars barycenter, relative to the solar-system barycenter. SPICE walks the tree and adds vectors; a missing link is the classic "insufficient ephemeris data" error.
+- **Segment priority.** Later-loaded segments win, which is how predicts and reconstructions coexist.
+- **Light-time and stellar aberration.** Light from Mars is 3–22 minutes old. `LT+S` gives the apparent direction an instrument sees; `NONE` gives the geometric truth. Show the size: tens of arcseconds for stellar aberration, thousands of km of light-time displacement for planets.
+
+
+## Placeholder: NAIF IDs slide {.smaller}
+
+::: {.callout}
+The "Names are a layer over integers" slide (live `bodn2c` table of NAIF IDs) is being cut from the Session 1 deck and belongs in the Session 3 deck. Reframe it around where users actually meet the integers: `spkcov`/`brief` coverage output, "insufficient ephemeris data" errors, and the Mars barycenter (4) vs. Mars (499) trap. Instrument IDs (`MAVEN_IUVS` = −202518, `INS-202518_*` IK keywords) get a brief mention in Session 5.
+:::

@@ -1,0 +1,28 @@
+---
+title: "Session 4: Rotations and reference frames"
+subtitle: "The math of orientation"
+author: "LASP SPICE Tutorials"
+footer: "LASP SPICE Tutorials · Session 4: Rotations and reference frames"
+---
+
+## Placeholder: planned content {.smaller .scrollable}
+
+::: {.small .muted}
+Draft deck. Each point below becomes one or more slides; the deck then ends with a reading map and "Before the next meeting" (see the course plan).
+:::
+
+1. **Frames as bases.** A frame is an origin plus three orthonormal axes. A rotation matrix is orthogonal: its inverse is its transpose, det R = +1.
+2. **Passive vs. active.** SPICE's `pxform` re-expresses a fixed vector in a new frame (passive); many libraries rotate the vector (active). Same matrix, opposite sign of angle: the most common source of bugs.
+3. **Composition and the frame tree.** R(A→C) = R(B→C) · R(A→B); SPICE chains inertial, body-fixed, spacecraft and instrument frames this way.
+4. **Quaternions and their conventions.** Four numbers, no singularities, cheap to compose; why telemetry and CKs use them. SPICE is scalar-first Hamilton; most attitude telemetry is scalar-last with the opposite rotation sense.
+
+
+## Appendix placeholder: reference topics {.smaller}
+
+Not presented; for readers who want more.
+
+- Euler angles and gimbal lock
+- Axis-angle and Rodrigues' formula
+- SLERP and the q/−q double cover
+- SPICE's own active vs. passive routines (`rotate`/`rotvec` vs. `axisar`/`vrotv`)
+- Rotating states and the ω × r term behind `sxform`

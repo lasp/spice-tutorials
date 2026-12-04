@@ -1,0 +1,19 @@
+---
+title: "Session 5: Attitude and instruments"
+subtitle: "How a spacecraft knows where it points"
+author: "LASP SPICE Tutorials"
+footer: "LASP SPICE Tutorials · Session 5: Attitude and instruments"
+---
+
+## Placeholder: planned content {.smaller .scrollable}
+
+::: {.small .muted}
+Draft deck. Each point below becomes one or more slides; the deck then ends with a reading map and "Before the next meeting" (see the course plan).
+:::
+
+- **Sensors.** Star trackers give absolute attitude (arcseconds) at a few Hz; gyros give rates at high cadence but drift; sun sensors and magnetometers give coarse vectors. On-board estimators (usually a Kalman filter) fuse them and output a quaternion in telemetry.
+- **Control.** Reaction wheels and thrusters execute slews; the commanded profile (predict CK) differs from what happened (reconstructed CK).
+- **Rigid-body transforms.** A pose is rotation plus translation; robotics packs it into a 4×4 homogeneous matrix. SPICE splits it: translations live in SPKs (or are ignored for instrument offsets), rotations in CKs and FKs. Discuss when the instrument's physical offset from the spacecraft center matters (rarely for remote sensing, sometimes for close flybys or in-situ instruments).
+- **The structure chain.** Inertial → spacecraft bus (CK) → articulating platform (CK) → instrument mount (fixed FK) → detector (IK geometry). Alignment calibrations update the fixed links.
+- **Time again.** CK time tags are SCLK ticks, so Session 2 comes back: a wrong SCLK kernel silently mis-points every observation.
+- **CK practicalities.** Discrete vs. continuous types, interpolation intervals, gaps, and the tolerance argument in `ckgp`.

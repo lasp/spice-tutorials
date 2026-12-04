@@ -4,25 +4,26 @@ subtitle: "LASP SPICE Tutorials"
 toc: true
 ---
 
-Seven sessions take developers from "what is a kernel" to computing instrument geometry with kernels produced by other teams, plus an advanced final session on building their own SCLK, SPK and CK files. All work is in Python with SpiceyPy. Each session pairs NAIF self-training readings with a background primer on the physics or math NAIF assumes you already know, and a runnable notebook.
+Seven sessions take developers from "what is a kernel" to computing instrument geometry with kernels produced by other teams, plus an advanced final session on building their own SCLK, SPK and CK files. All work is in Python with SpiceyPy. Each session has three parts, in order: a **primer deck** presented live by the facilitator (the background physics, math and mental models NAIF assumes you already know), a guided **reading** of the NAIF tutorial slides, and a runnable **notebook**.
 
 ## Overview
 
 - **Audience:** LASP developers comfortable in Python; little or no prior SPICE internals knowledge.
-- **Format:** workshop series. Participants read before each session; the session itself is ~60 minutes: 10 min Q&A on the previous notebook, 20 min background talk, 25 min discussion of the reading, 5 min preview. Notebooks are homework, done in the week after each session alongside the next reading.
+- **Format:** facilitator-led workshop series. Each session runs **primer → reading → notebook**: the facilitator presents the session's primer deck at the end of a meeting, participants do the NAIF reading and the notebook over the following two weeks, and the next meeting opens by discussing them. See [Session flow](#session-flow).
 - **Cadence:** every two weeks; seven sessions total (six core, one advanced and optional).
-- **The gap this fills:** NAIF's tutorials explain *how* to use SPICE but rarely *why* the data look the way they do. Each session adds a primer on that missing context: how spacecraft keep time, why light-time matters, the linear algebra behind frames, and how attitude is measured on board.
+- **The gap this fills:** NAIF's tutorials explain *how* to use SPICE but rarely *why* the data look the way they do. Each primer deck supplies that missing context *before* the reading (how spacecraft keep time, why light-time matters, the linear algebra behind frames, how attitude is measured on board), so the dense NAIF slides land on a mental model that is already in place.
+- **Primer vs. NAIF:** decks cover the *why*, the mental model, LASP and MAVEN context, and traps seen in practice; NAIF covers the *how* and the full detail. A slide that only restates a NAIF slide becomes a pointer to it instead.
 - **Running example:** MAVEN, a LASP-operated mission with public kernels (SCLK, SPK, CK, FK, IK) on the NAIF server. Using one real spacecraft throughout ties the abstractions to data people recognize.
 - **Existing LASP material reused:** an internal 2026 LASP *Time* presentation (Bershenyi/Moffatt) covering time history, UTC vs. TAI, spacecraft clock drift and the piecewise-linear SCLK model. It anchors Session 2.
 
 ## Course at a glance
 
-| # | Theme | NAIF tutorials to read | Background primer (new content) | Notebook |
+| # | Theme | NAIF tutorials to read | Primer deck covers | Notebook |
 |---|---|---|---|---|
 | 1 | SPICE architecture and kernels | 03, 05 (slides 4, 7–9), 06, 08, 12, 13, 14 | The observation-geometry problem; why ancillary data live in files | `01_kernels_and_ids` |
 | 2 | Time | 04 (slides 4–13), 15, 16; Time Required Reading; SCLK Required Reading | Atomic vs. solar time, relativity and TDB, how spacecraft clocks tick, drift and get correlated | `02_time_and_sclk` |
 | 3 | Ephemerides | 04 (slides 25, 28–40), 18; Aberration Corrections Required Reading | State vectors, orbits as interpolated data, light-time and stellar aberration | `03_spk_ephemeris` |
-| 4 | Rotations and reference frames | 04 (slides 14–21, 26–27), 05 (slides 12–13), 17, 21; written rotation primer | Rotation matrices, quaternions and their conventions, frame trees | `04_rotations_and_frames` |
+| 4 | Rotations and reference frames | 04 (slides 14–21, 26–27), 05 (slides 12–13), 17, 21 | Rotation matrices, quaternions and their conventions, frame trees | `04_rotations_and_frames` |
 | 5 | Attitude and instruments | 05 (slide 15), 20, 22, 25, 26; revisit 04 (slides 15–16) | How attitude is measured on board; rigid-body transforms; structure and instrument frames | `05_ck_fk_ik` |
 | 6 | Derived geometry and event finding | 04 (slides 22–24), 27, 29, 30, 32, 33, 37 | Surface geometry, illumination, search over time windows | `06_geometry_finder` |
 | 7 (advanced, optional) | Making kernels | 42, 43; 30 (mkspk, msopck); SCLK Required Reading (coefficients) | Kernel production pipelines, type choices, validation and provenance | `07_making_kernels` |
@@ -31,24 +32,47 @@ Tutorial numbers follow NAIF's current [SPICE Tutorials](https://naif.jpl.nasa.g
 
 Tutorial 04 (*Fundamental Concepts*) touches nearly every later topic, so instead of reading it in Session 1 it is split by slide range across Sessions 2–6, just before the tutorials that build on each part. Tutorial 05 (*Conventions*) is treated the same way: Session 1 reads only the kernel-related slides, and the frame, quaternion and text-kernel slides move to Sessions 4 and 5. Its remaining slides (Fortran/C library naming, document extensions) matter little to Python users. Slide numbers are the same in the April 2023 version (40 slides) and the January 2020 version (38 slides; it lacks the last two aberration-effect slides). Optional extras: 24 (dynamic frames) in Session 4, and 31 and 34 (non-toolkit apps, NAIF server) as reference.
 
+## Session flow {#session-flow}
+
+**Every meeting (60 minutes):**
+
+| Time | Block | Covers |
+|---|---|---|
+| 20 min | Discussion of the reading | the previous session's NAIF reading, using its discussion prompts |
+| 10 min | Notebook questions | stumbling points from the previous session's notebook |
+| 25 min | Primer deck | the *next* session's deck, presented live |
+| 5 min | Reading map and homework | the deck's last slides: what to read, what to look for, which notebook steps use it |
+
+**Schedule.** Because each meeting discusses one session and presents the next, six core meetings cover Sessions 1–6:
+
+| Meeting | Discuss (reading + notebook) | Present primer deck |
+|---|---|---|
+| Kickoff (self-study, no meeting) | — | Session 1, sent out with notebook 01 |
+| 1 | Session 1 | Session 2 |
+| 2 | Session 2 | Session 3 |
+| 3 | Session 3 | Session 4 |
+| 4 | Session 4 | Session 5 |
+| 5 | Session 5 | Session 6 |
+| 6 | Session 6 | Session 7 (optional); capstone kickoff |
+| 7 (optional) | Session 7 | capstone presentations |
+
+**Session 1 is self-study.** There is no earlier meeting to present it at, so the Session 1 deck goes out by email about two weeks before Meeting 1, with the reading map and notebook 01. Its slides are written to stand alone (speaker notes carry what the facilitator would say). Consider an optional 30-minute drop-in for environment setup in the first week, since nobody has had a live session yet.
+
+**Each session section below lists:** the goal; the primer deck with an overview of its content; the NAIF reading (the deck's reading-map slide gives the same list with what to look for); the notebook; and discussion prompts for the next meeting.
+
 ## Session 1: SPICE architecture and kernels
 
-Goal: everyone leaves with a working environment, a meta-kernel, and a mental model of SPICE as "a database of geometry, queried by time."
+Goal: everyone arrives at Meeting 1 with a working environment, a meta-kernel, and a mental model of SPICE as "a database of geometry, queried by time."
 
-**Reading:** tutorials 03 (overview), 05 slides 4 and 7–9 (text vs. binary kernels, common synonyms, kernel file names and extensions; keep slide 7 handy as a glossary), 06 (NAIF IDs), 08 (intro to the toolkit), 12 (kernels), 13 (comments), 14 (API headers). Skim 01, 07 and 11 for setup only. Slides: [Session 1: Architecture and kernels](slides/01_kernels.qmd).
+**Primer deck:** [Session 1: Architecture and kernels](slides/01_kernels.qmd)
 
-**Background primer: what problem is SPICE solving?**
+- One science observation and the ancillary questions behind it (when, where, which way, what was seen, was it lit); who owns each answer.
+- SPICE's design answer: one kernel type per data owner, combined at query time, which is why one answer needs 6–10 files.
+- A developer's model: a read-only, file-backed store keyed by (object ID, frame, time); the kernel pool is global state (load order, `furnsh`/`kclear`, thread safety).
+- Text vs. binary kernels; meta-kernels as convenience, not provenance.
+- Kernels document themselves: comment areas and `aareadme.txt` files.
 
-- Every science measurement needs ancillary answers: where was the spacecraft, where was it pointing, what time was it, what was in the field of view, was the target lit. These come from different teams (navigation, attitude, instrument, timing) at different cadences.
-- SPICE's design answer: each kind of ancillary data lives in its own kernel type, produced by whoever owns it, and the toolkit combines them at query time. That is why one question can need 6–10 files.
-- Developer framing: kernels are a read-only, file-backed key-value store keyed by (object ID, frame, time). The kernel pool is global state, which explains why load order, `furnsh`/`kclear`, and thread safety matter.
-- Text vs. binary kernels, and why both exist (human-editable constants vs. large, fast-to-search arrays).
-
-**Discussion prompts**
-
-- Which kernel types does your current project touch, even indirectly (e.g. through `time_convert`)?
-- Why does SPICE use integer NAIF IDs rather than names internally? What breaks if two kernels disagree on a name–ID mapping?
-- What are the risks of SPICE's global kernel pool in a long-running service or a multi-threaded pipeline?
+**Reading:** tutorials 03 (overview), 05 slides 4 and 7–9 (text vs. binary kernels, common synonyms, kernel file names and extensions; keep slide 7 handy as a glossary), 06 (NAIF IDs), 08 (intro to the toolkit), 12 (kernels), 13 (comments), 14 (API headers). Skim 01, 07 and 11 for setup only.
 
 **Notebook `01_kernels_and_ids`**
 
@@ -60,27 +84,25 @@ Goal: everyone leaves with a working environment, a meta-kernel, and a mental mo
 6. Read kernel comments programmatically; inspect a binary SPK with `spkobj` / `spkcov`.
 7. Exercise: load the MAVEN FK and find every instrument ID it defines.
 
+**Discussion prompts (next meeting)**
+
+- Which kernel types does your current project touch, even indirectly (e.g. through `time_convert`)?
+- Why does SPICE use integer NAIF IDs rather than names internally? What breaks if two kernels disagree on a name–ID mapping?
+- What are the risks of SPICE's global kernel pool in a long-running service or a multi-threaded pipeline?
+
 ## Session 2: Time
 
 Goal: participants can explain why an SCLK kernel exists before they ever open one, and can read a real SCLK kernel as a history of the spacecraft's clock.
 
-**Reading:** tutorial 04 slides 4–13 (time concepts: TAI, UTC, UT1, leap seconds, TDB, TDT, spacecraft clocks), then 15 (time) and 16 (LSK and SCLK); SPICE Time Subsystem and SCLK Required Reading (sections on clock strings, partitions and coefficients). Slides: [Session 2: Time](slides/02_time.qmd).
+**Primer deck:** [Session 2: Time](slides/02_time.qmd)
 
-**Background primer: how time works, on the ground and on a spacecraft**
+- Two ways to count time: solar (UT1) vs. atomic (TAI); UTC and leap seconds (TAI − UTC = 37 s since 2017).
+- Time for physics: TT, TDB and SPICE's ET; UTC is a *format*, not a computational time scale.
+- How a spacecraft keeps time: oscillator, counter, clock-string fields (MAVEN example).
+- Drift, correlation, and the piecewise-linear model that *is* the SCLK kernel; partitions after clock resets.
+- Three ways LASP missions handle drift (MMS, SORCE, MAVEN), and why it matters: ~7.5 m along-track per ms in LEO.
 
-1. **Two ways to count time.** Solar time (UT1) follows Earth's irregular rotation; atomic time (TAI) counts uniform SI seconds. UTC is TAI with leap seconds inserted to stay within 0.9 s of UT1; TAI − UTC = 37 s since 2017.
-2. **Time for dynamics.** Equations of motion need a uniform time. TT = TAI + 32.184 s; TDB differs from TT by a periodic relativistic term of about 1.7 ms. SPICE's ET is TDB seconds past J2000 (2000-01-01 12:00:00 TDB). Why UTC is a *format*, not a computational time scale, in SPICE.
-3. **How a spacecraft keeps time.** A crystal oscillator drives a counter; the counter is split into fields (e.g. seconds + 1/65536 subticks) stamped into every telemetry packet. Oscillators drift with temperature and age, so a "second" on board is not an SI second.
-4. **Correlation.** The ground records when a packet arrives; subtract one-way light time and station delays to get when it left, and pair that with the on-board count. Many such pairs give a drift history.
-5. **The model.** Fit piecewise-linear segments (SCLK value, parallel time, rate). A clock reset starts a new *partition*. This is exactly the SCLK kernel's coefficient table.
-6. **The three operational strategies:** GPS-disciplined clock (MMS), adjust the on-board clock (SORCE), or leave the clock alone and model it on the ground (MAVEN, EMM, Kepler).
-7. **Why it matters:** at 7.5 km/s in LEO, a 1 ms timing error is 7.5 m of along-track error; for pointing, it scales with slew rate.
-
-**Discussion prompts**
-
-- Why does SPICE refuse to let you add 86400 to an SCLK and call it "one day later"?
-- What changes for MAVEN, whose clock is never slewed, versus a smallsat whose time is reset from the ground?
-- What would happen to your software if leap seconds were abolished (CGPM 2022 decision, by 2035)?
+**Reading:** tutorial 04 slides 4–13 (time concepts: TAI, UTC, UT1, leap seconds, TDB, TDT, spacecraft clocks), then 15 (time) and 16 (LSK and SCLK); SPICE Time Subsystem and SCLK Required Reading (sections on clock strings, partitions and coefficients).
 
 **Notebook `02_time_and_sclk`**
 
@@ -91,29 +113,28 @@ Goal: participants can explain why an SCLK kernel exists before they ever open o
 5. Convert the same packet time with two SCLK versions to see why reprocessing needs the latest SCLK.
 6. Exercise: how large is the position error for MAVEN at periapsis if the SCLK is off by 20 ms?
 
+**Discussion prompts (next meeting)**
+
+- Why does SPICE refuse to let you add 86400 to an SCLK and call it "one day later"?
+- What changes for MAVEN, whose clock is never slewed, versus a smallsat whose time is reset from the ground?
+- What would happen to your software if leap seconds were abolished (CGPM 2022 decision, by 2035)?
+
 ## Session 3: Ephemerides (SPK)
 
 Goal: participants understand an SPK as interpolated trajectory data with a center-of-motion chain, can check what a delivered SPK actually covers, and know when aberration corrections matter.
 
-**Reading:** tutorial 04 slides 25 (state vectors) and 28–40 (aberration corrections; skim the effect tables on 37–40), then 18 (SPK); Aberration Corrections Required Reading (intro and examples only). 42 (making an SPK) moves to Session 7.
+**Primer deck:** [Session 3: Ephemerides](slides/03_spk.qmd) *(draft placeholder)*
 
-**Background primer: positions as data**
-
-- **State vectors.** Position + velocity relative to a center, in a frame, at a time. Every SPK query has all four parts; most bugs come from getting one implicitly wrong.
-- **Where trajectories come from.** Navigation teams fit orbits to radiometric tracking (range, Doppler, delta-DOR) and propagate forward; planetary ephemerides (DE440) are fits to decades of observations.
-- **Storing a trajectory.** Segments of Chebyshev polynomials (planets), Hermite or Lagrange interpolation of discrete states (spacecraft), or two-line elements (Earth orbiters). Accuracy vs. file size trade-offs.
-- **The center chain.** MAVEN relative to Mars barycenter, relative to the solar-system barycenter. SPICE walks the tree and adds vectors; a missing link is the classic "insufficient ephemeris data" error.
-- **Segment priority.** Later-loaded segments win, which is how predicts and reconstructions coexist.
-- **Light-time and stellar aberration.** Light from Mars is 3–22 minutes old. `LT+S` gives the apparent direction an instrument sees; `NONE` gives the geometric truth. Show the size: tens of arcseconds for stellar aberration, thousands of km of light-time displacement for planets.
+- State vectors: position + velocity of a target relative to a center, in a frame, at a time; most bugs come from getting one of the four implicitly wrong.
+- Where trajectories come from (radiometric tracking, orbit fits, DE440) and how they are stored (Chebyshev, Hermite/Lagrange, TLEs).
+- The center chain and the "insufficient ephemeris data" error; segment priority (later-loaded wins), which lets predicts and reconstructions coexist.
+- Light-time and stellar aberration: `NONE` vs. `LT+S`, with sizes (Mars light is 3–22 minutes old).
 
 ::: {.callout-warning title="To do: move the NAIF ID slide here"}
 The "Names are a layer over integers" slide (live `bodn2c` table of NAIF IDs) is being cut from the Session 1 deck and belongs in the Session 3 deck. Reframe it around where users actually meet the integers: `spkcov`/`brief` coverage output, "insufficient ephemeris data" errors, and the Mars barycenter (4) vs. Mars (499) trap. Instrument IDs (`MAVEN_IUVS` = −202518, `INS-202518_*` IK keywords) get a brief mention in Session 5.
 :::
 
-**Discussion prompts**
-
-- When should a science pipeline use `NONE` vs. `LT+S`? Who decides for your mission?
-- How would you detect that a predict SPK is still loaded over a reconstruction?
+**Reading:** tutorial 04 slides 25 (state vectors) and 28–40 (aberration corrections; skim the effect tables on 37–40), then 18 (SPK); Aberration Corrections Required Reading (intro and examples only). 42 (making an SPK) moves to Session 7.
 
 **Notebook `03_spk_ephemeris`**
 
@@ -124,27 +145,24 @@ The "Names are a layer over integers" slide (live `bodn2c` table of NAIF IDs) is
 5. **Audit a delivery:** find coverage gaps in a set of MAVEN SPKs and tell predicts from reconstructions using their comments.
 6. Exercise: load a predict and a reconstruction in both orders and show how segment priority changes the answer.
 
+**Discussion prompts (next meeting)**
+
+- When should a science pipeline use `NONE` vs. `LT+S`? Who decides for your mission?
+- How would you detect that a predict SPK is still loaded over a reconstruction?
+
 ## Session 4: Rotations and reference frames
 
 Goal: participants can move fluently between rotation matrices, Euler angles, axis-angle and quaternions, and know which convention SPICE uses for each.
 
-**Reading:** tutorial 04 slides 14–21 (reference frames: centers, types, J2000/ICRF, body-fixed, topocentric) and 26–27 (transforming states); tutorial 05 slides 12–13 (right-handed frames, quaternion styles); then 17 (frames and coordinate systems) and 21 (FK); the written rotation primer. Optional: 19 (PCK), Rotation and Frames Required Reading, 24 (dynamic frames), NAIF's [quaternion white paper](https://naif.jpl.nasa.gov/pub/naif/misc/Quaternion_White_Paper/Quaternions_White_Paper.pdf).
+**Primer deck:** [Session 4: Rotations and reference frames](slides/04_frames.qmd) *(draft placeholder)*
 
-**Background primer: the math of orientation**
+- Frames as bases; rotation matrices are orthogonal (inverse = transpose, det R = +1).
+- Passive vs. active rotations: `pxform` re-expresses a vector, many libraries rotate it; the most common sign bug.
+- Composition and the frame tree: R(A→C) = R(B→C) · R(A→B).
+- Quaternions and their conventions: SPICE is scalar-first Hamilton; most attitude telemetry is scalar-last with the opposite sense.
+- *Appendix slides (reference, not presented):* Euler angles and gimbal lock; axis-angle and Rodrigues' formula; SLERP and the q/−q double cover; `rotate`/`rotvec` vs. `axisar`/`vrotv`; rotating states and the ω × r term behind `sxform`.
 
-*In the 20-minute talk (four ideas):*
-
-1. **Frames as bases.** A frame is an origin plus three orthonormal axes. A rotation matrix is orthogonal: its inverse is its transpose, det R = +1.
-2. **Passive vs. active.** SPICE's `pxform` re-expresses a fixed vector in a new frame (passive); many libraries rotate the vector (active). Same matrix, opposite sign of angle: the most common source of bugs.
-3. **Composition and the frame tree.** R(A→C) = R(B→C) · R(A→B); SPICE chains inertial, body-fixed, spacecraft and instrument frames this way.
-4. **Quaternions and their conventions.** Four numbers, no singularities, cheap to compose; why telemetry and CKs use them. SPICE is scalar-first Hamilton; most attitude telemetry is scalar-last with the opposite rotation sense.
-
-*In the written primer (read before the session, not presented):* Euler angles and gimbal lock; axis-angle and Rodrigues' formula; SLERP and the q/−q double cover; SPICE's own active vs. passive routines (`rotate`/`rotvec` vs. `axisar`/`vrotv`); rotating states and the ω × r term behind `sxform`.
-
-**Discussion prompts**
-
-- Find a quaternion in your own telemetry. Is it scalar-first or scalar-last? Active or passive? How do you know?
-- Why does IAU_MARS need a PCK but J2000 does not?
+**Reading:** tutorial 04 slides 14–21 (reference frames: centers, types, J2000/ICRF, body-fixed, topocentric) and 26–27 (transforming states); tutorial 05 slides 12–13 (right-handed frames, quaternion styles); then 17 (frames and coordinate systems) and 21 (FK). Optional: 19 (PCK), Rotation and Frames Required Reading, 24 (dynamic frames), NAIF's [quaternion white paper](https://naif.jpl.nasa.gov/pub/naif/misc/Quaternion_White_Paper/Quaternions_White_Paper.pdf).
 
 **Notebook `04_rotations_and_frames`**
 
@@ -154,27 +172,26 @@ Goal: participants can move fluently between rotation matrices, Euler angles, ax
 4. `pxform('J2000', 'IAU_MARS', et)`: inspect the frame chain behind it.
 5. Exercise: compute a ground station's position in J2000 from its latitude and longitude.
 
+**Discussion prompts (next meeting)**
+
+- Find a quaternion in your own telemetry. Is it scalar-first or scalar-last? Active or passive? How do you know?
+- Why does IAU_MARS need a PCK but J2000 does not?
+
 Moved out: gimbal lock and SLERP demos become optional extras; writing a TK frame moves to Session 7.
 
 ## Session 5: Attitude and instruments (CK, FK, IK)
 
 Goal: participants can trace a pixel on an instrument back through the instrument, spacecraft and inertial frames, and can diagnose why a pointing query fails or looks wrong.
 
+**Primer deck:** [Session 5: Attitude and instruments](slides/05_attitude.qmd) *(draft placeholder)*
+
+- Sensors (star trackers, gyros, sun sensors) and on-board estimation into a telemetry quaternion; control, and predict vs. reconstructed CKs.
+- Rigid-body transforms: SPICE splits a pose into translations (SPK) and rotations (CK/FK); when instrument offsets matter.
+- The structure chain: inertial → bus (CK) → platform (CK) → instrument mount (fixed FK) → detector (IK).
+- Time again: CK tags are SCLK ticks, so a wrong SCLK silently mis-points.
+- CK practicalities: discrete vs. continuous types, interpolation intervals, gaps, the `ckgp` tolerance.
+
 **Reading:** tutorials 20 (CK), 22 (using frames), 25 (IK), 26 (reading FKs and IKs). Revisit 21 (FK) for CK-based and fixed-offset frames, and tutorial 04 slides 15–16 (frame centers and frame types). Tutorial 05 slide 15 covers quoting strings in text kernels, which you'll see in every FK and IK. 43 (making a CK) moves to Session 7.
-
-**Background primer: how a spacecraft knows where it points**
-
-- **Sensors.** Star trackers give absolute attitude (arcseconds) at a few Hz; gyros give rates at high cadence but drift; sun sensors and magnetometers give coarse vectors. On-board estimators (usually a Kalman filter) fuse them and output a quaternion in telemetry.
-- **Control.** Reaction wheels and thrusters execute slews; the commanded profile (predict CK) differs from what happened (reconstructed CK).
-- **Rigid-body transforms.** A pose is rotation plus translation; robotics packs it into a 4×4 homogeneous matrix. SPICE splits it: translations live in SPKs (or are ignored for instrument offsets), rotations in CKs and FKs. Discuss when the instrument's physical offset from the spacecraft center matters (rarely for remote sensing, sometimes for close flybys or in-situ instruments).
-- **The structure chain.** Inertial → spacecraft bus (CK) → articulating platform (CK) → instrument mount (fixed FK) → detector (IK geometry). Alignment calibrations update the fixed links.
-- **Time again.** CK time tags are SCLK ticks, so Session 2 comes back: a wrong SCLK kernel silently mis-points every observation.
-- **CK practicalities.** Discrete vs. continuous types, interpolation intervals, gaps, and the tolerance argument in `ckgp`.
-
-**Discussion prompts**
-
-- Where in your mission's data flow does a telemetry quaternion become a CK? Who validates it?
-- How would you tell whether a pointing error comes from the CK, the FK alignment, or the SCLK?
 
 **Notebook `05_ck_fk_ik`**
 
@@ -185,24 +202,23 @@ Goal: participants can trace a pixel on an instrument back through the instrumen
 5. Introduce a deliberate 50 ms SCLK error and measure the resulting pointing error.
 6. Exercise: list which MAVEN frames are fixed offsets vs. CK-based, and which kernel supplies each link.
 
+**Discussion prompts (next meeting)**
+
+- Where in your mission's data flow does a telemetry quaternion become a CK? Who validates it?
+- How would you tell whether a pointing error comes from the CK, the FK alignment, or the SCLK?
+
 ## Session 6: Derived geometry and event finding
 
 Goal: participants combine every kernel type to answer real observation-planning questions, and know how to debug when SPICE says no.
 
+**Primer deck:** [Session 6: Derived geometry and event finding](slides/06_geometry.qmd) *(draft placeholder)*
+
+- Shape models: triaxial ellipsoids (PCK) vs. plate models (DSK).
+- Surface geometry: sub-observer and sub-solar points, intercepts, incidence/emission/phase angles.
+- Searching over time: GF as root-finding, and why the step size matters.
+- Errors as information (`SpiceyError`, tracebacks) and toolkit utilities as debugging tools (`brief`, `ckbrief`, `chronos`, `spacit`, `spkdiff`).
+
 **Reading:** tutorial 04 slides 22–24 (planetocentric, planetodetic and planetographic coordinates), then 27 (derived quantities), 29 (Geometry Finder), 30 (toolkit apps), 32 (exceptions), 33 (common problems), 37 (DSK). Skim 35 (summary of key points).
-
-**Background primer: from vectors to answers**
-
-- **Shape models.** Triaxial ellipsoids (PCK radii) vs. plate models (DSK); where each is good enough.
-- **Surface geometry.** Sub-observer and sub-solar points, ray–surface intercepts, and the incidence, emission and phase angles every remote-sensing scientist asks for.
-- **Searching over time.** GF treats geometry as a function of time and finds when a condition holds: root-finding with a step size you must choose. Too large a step misses short events.
-- **Errors as information.** SPICE's error subsystem, `SpiceyError` in Python, and reading a traceback to find the missing kernel.
-- **Toolkit utilities as debugging tools:** `brief`, `ckbrief`, `chronos`, `spacit`, `spkdiff`.
-
-**Discussion prompts**
-
-- What questions does your team currently answer with ad-hoc code that GF could answer directly?
-- What makes a GF step size safe for MAVEN's ~4.5-hour orbit?
 
 **Notebook `06_geometry_finder`**
 
@@ -212,22 +228,25 @@ Goal: participants combine every kernel type to answer real observation-planning
 4. Swap the ellipsoid for a DSK and compare intercept altitudes.
 5. Trigger and decode three common errors (missing LSK, no SPK coverage, wrong frame name).
 
-**Capstone (optional take-home):** each pair picks a question from their own work, writes a small notebook answering it, and presents it in 5 minutes at a follow-up session.
+**Discussion prompts (next meeting)**
+
+- What questions does your team currently answer with ad-hoc code that GF could answer directly?
+- What makes a GF step size safe for MAVEN's ~4.5-hour orbit?
+
+**Capstone (optional take-home):** each pair picks a question from their own work, writes a small notebook answering it, and presents it in 5 minutes at Meeting 7.
 
 ## Session 7 (advanced, optional): Making kernels
 
 Goal: participants who produce or validate kernels understand how SCLK, SPK, CK and FK files are built, and can review a delivered kernel critically. Pure kernel users can skip it.
 
+**Primer deck:** [Session 7: Making kernels](slides/07_making_kernels.qmd) *(draft placeholder)*
+
+- Production pipelines: tracking → SPK, attitude telemetry → CK, correlation → SCLK, alignment calibration → FK; who owns each step for LASP missions.
+- Design choices: SPK and CK types, interpolation degree, segment boundaries, file size vs. accuracy.
+- Quaternion conventions when writing CKs (revisiting Session 4).
+- Validation and provenance: comments, naming, `spkdiff`, `frmdiff`, `ckbrief`.
+
 **Reading:** tutorials 42 (making an SPK) and 43 (making a CK); the mkspk and msopck parts of 30; SCLK Required Reading (coefficients and partitions); revisit 13 (comments).
-
-**Background primer: where kernels come from**
-
-- **Production pipelines.** Tracking data → navigation solution → SPK; attitude telemetry → CK; time correlation → SCLK; alignment calibration → FK. Who owns each step for LASP missions vs. JPL navigation or the spacecraft vendor.
-- **Design choices.** SPK and CK types, interpolation degree, segment boundaries, and file size vs. accuracy.
-- **Quaternion conventions when writing CKs**, revisiting Session 4.
-- **Validation and provenance.** Comments as metadata, version and naming conventions, and checks such as `spkdiff`, `frmdiff` and `ckbrief` before a kernel enters a pipeline.
-
-**Discussion prompt:** what checks would you require before accepting a delivered kernel into your data system?
 
 **Notebook `07_making_kernels`**
 
@@ -236,6 +255,8 @@ Goal: participants who produce or validate kernels understand how SCLK, SPK, CK 
 3. **CK:** convert simulated engineering-style quaternion telemetry to SPICE quaternions, write with `ckw03`, and verify the boresight sweep.
 4. **FK:** define a fixed-offset instrument frame and check where it points.
 5. Add provenance comments and run validation checks on each file.
+
+**Discussion prompt (next meeting):** what checks would you require before accepting a delivered kernel into your data system?
 
 ## Notebooks and hosting
 
@@ -252,19 +273,18 @@ Notebooks live in this repo, with an "Open in Colab" badge as the primary launch
 
 ```
 spice-tutorials/
-  _quarto.yml          # one Quarto site: slides + primers + notebooks
+  _quarto.yml          # one Quarto site: course plan + primer decks + notebooks
   index.qmd            # landing page: schedule, reading list, launch badges
   course-plan.qmd      # this plan
   requirements.txt     # spiceypy, numpy, matplotlib, plotly, ipywidgets, jupyter
   spicetutorials/kernels.py # download + cache kernels by URL, verify size
   kernels/*.tm         # meta-kernels per session
-  slides/01_kernels.qmd ... 07_making_kernels.qmd   # reveal.js decks
-  primers/             # background primers (.qmd)
+  slides/01_kernels.qmd ... 07_making_kernels.qmd   # reveal.js primer decks
   notebooks/01_kernels_and_ids.ipynb ... 07_making_kernels.ipynb
   .github/workflows/   # render + publish to GitHub Pages; weekly notebook run
 ```
 
-**Slides:** one short Quarto deck per session (10–15 slides for the 20-minute primer talk), rendered to reveal.js HTML. Sources are Markdown, so diffs and reviews stay readable; math, Mermaid diagrams, speaker notes and live SpiceyPy plots are built in. A GitHub Action renders the whole site to GitHub Pages, so participants get one link for slides, primers and Colab badges.
+**Primer decks:** one short Quarto deck per session (10–15 slides, about 25 minutes presented), rendered to reveal.js HTML. Every deck ends with two fixed slides: a **reading map** (each NAIF tutorial and slide range, what to look for in it, and which notebook steps use it) and **before the next meeting** (notebook, plus the discussion prompts to think about while reading). Topics that are useful but too detailed to present go in appendix slides after these. Sources are Markdown, so diffs and reviews stay readable; math, Mermaid diagrams, speaker notes and live SpiceyPy plots are built in. A GitHub Action renders the whole site to GitHub Pages, so participants get one link for decks, course plan and Colab badges.
 
 **Design rules for the notebooks**
 
@@ -275,11 +295,12 @@ spice-tutorials/
 
 ## Logistics
 
-**Facilitator prep per session:** run the notebook end to end before releasing it as homework; collect common stumbling points for the 10-minute Q&A; prepare the 20-minute primer talk; pick two discussion prompts. Solutions for each notebook's exercises go out with the next session's notebook. Consider rotating a participant as "discussion lead" from Session 3 on.
+**Facilitator prep per meeting:** reread the previous session's reading and pick two discussion prompts to lead with; collect stumbling points from the previous notebook for the 10-minute Q&A; rehearse the next primer deck (25 minutes) and check its reading map against the NAIF slide numbers; run the next notebook end to end before it goes out as homework. Solutions for each notebook's exercises go out with the next session's notebook. Consider rotating a participant as "discussion lead" from Session 3 on.
 
 **Decisions**
 
-- **Cadence:** biweekly; seven sessions run about 14 weeks.
+- **Cadence:** biweekly; six core meetings run about 12 weeks after the self-study kickoff, plus one optional meeting for Session 7 and capstone presentations.
+- **Format (decided 2026-12-04):** facilitator-led, primer → reading → notebook. Decks are the primers; the separate written primers and `primers/` folder were dropped.
 - **Running example:** MAVEN. MMS (GPS-disciplined time) remains a useful contrast in Session 2.
 - **Repo:** [lasp/spice-tutorials](https://github.com/lasp/spice-tutorials), published to GitHub Pages.
 
@@ -287,13 +308,13 @@ spice-tutorials/
 
 - [x] Confirm cadence, running mission and repo location
 - [x] Create the spice-tutorials repo in the LASP GitHub organization
-- [ ] Write background primers for Sessions 2, 4 and 5 (time, rotation math, attitude)
 - [x] Add `kernels.py` helper and Session 1 meta-kernel
 - [ ] Test Colab and Binder launches against the real NAIF server
 - [x] Draft notebook 01
 - [ ] Draft notebook 02; dry-run 01–02 with one volunteer
 - [ ] Draft notebooks 03–06, then 07 (advanced)
-- [ ] Write a Quarto slide deck per session (Sessions 1 and 2 done)
+- [ ] Write a primer deck per session, ending with a reading map (Sessions 1 and 2 done)
+- [ ] Write the Session 1 kickoff email (deck link, reading map, notebook 01, optional setup drop-in)
 - [ ] GitHub Actions workflow to publish the site to GitHub Pages
 
 ## Sources
