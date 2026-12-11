@@ -1,19 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://lasp.github.io/spice-tutorials/slides/02_time.html</loc>
-    <lastmod>2026-11-23T23:14:26.011Z</lastmod>
+    <loc>https://lasp.github.io/spice-tutorials/slides/07_making_kernels.html</loc>
+    <lastmod>2026-12-11T23:58:53.293Z</lastmod>
   </url>
   <url>
-    <loc>https://lasp.github.io/spice-tutorials/course-plan.html</loc>
-    <lastmod>2026-11-23T23:14:26.009Z</lastmod>
+    <loc>https://lasp.github.io/spice-tutorials/slides/05_attitude.html</loc>
+    <lastmod>2026-12-11T23:58:53.293Z</lastmod>
   </url>
   <url>
-    <loc>https://lasp.github.io/spice-tutorials/index.html</loc>
-    <lastmod>2026-11-23T23:14:26.009Z</lastmod>
+    <loc>https://lasp.github.io/spice-tutorials/slides/03_spk.html</loc>
+    <lastmod>2026-12-11T23:58:53.293Z</lastmod>
   </url>
   <url>
     <loc>https://lasp.github.io/spice-tutorials/slides/01_kernels.html</loc>
-    <lastmod>2026-11-23T23:14:26.010Z</lastmod>
+    <lastmod>2026-12-11T23:58:53.293Z</lastmod>
+  </url>
+  <url>
+    <loc>https://lasp.github.io/spice-tutorials/index.html</loc>
+    <lastmod>2026-12-11T23:58:53.292Z</lastmod>
+  </url>
+  <url>
+    <loc>https://lasp.github.io/spice-tutorials/course-plan.html</loc>
+    <lastmod>2026-12-11T23:58:53.292Z</lastmod>
+  </url>
+  <url>
+    <loc>https://lasp.github.io/spice-tutorials/slides/02_time.html</loc>
+    <lastmod>2026-12-11T23:58:53.293Z</lastmod>
+  </url>
+  <url>
+    <loc>https://lasp.github.io/spice-tutorials/slides/04_frames.html</loc>
+    <lastmod>2026-12-11T23:58:53.293Z</lastmod>
+  </url>
+  <url>
+    <loc>https://lasp.github.io/spice-tutorials/slides/06_geometry.html</loc>
+    <lastmod>2026-12-11T23:58:53.293Z</lastmod>
   </url>
 </urlset>

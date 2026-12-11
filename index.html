@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>SPICE Book Club</title>
+<title>LASP SPICE Tutorials</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -86,7 +86,7 @@ ul.task-list li input[type="checkbox"] {
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">SPICE Book Club</span>
+    <span class="navbar-title">LASP SPICE Tutorials</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -135,7 +135,8 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">SPICE Book Club</h1>
+<h1 class="title">LASP SPICE Tutorials</h1>
+<p class="subtitle lead">A workshop series on NAIF SPICE for LASP developers</p>
 </div>
 
 
@@ -152,13 +153,13 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>A seven-session, biweekly reading group on the NAIF SPICE toolkit for LASP developers, using MAVEN as the running example. See the <a href="./course-plan.html">Course Plan</a> for readings, background topics and notebooks for each session.</p>
+<p>Seven sessions on the NAIF SPICE toolkit, meeting every two weeks, using MAVEN as the running example. Each session runs <strong>primer deck → NAIF reading → notebook</strong>: the deck is presented live, then you do the reading and the notebook before the next meeting. See the <a href="./course-plan.html">Course Plan</a> for the schedule, readings and notebooks. Session 1 is self-study: go through its deck, reading map and notebook before Meeting 1.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>#</th>
 <th>Theme</th>
-<th>Slides</th>
+<th>Primer deck</th>
 <th>Notebook</th>
 </tr>
 </thead>
@@ -166,7 +167,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>1</td>
 <td>SPICE architecture and kernels</td>
-<td><a href="./slides/01_kernels.html">Session 1</a></td>
+<td><a href="./slides/01_kernels.html">Session 1: Architecture and kernels</a></td>
 <td><a href="https://colab.research.google.com/github/lasp/spice-tutorials/blob/main/notebooks/01_kernels_and_ids.ipynb">01_kernels_and_ids</a></td>
 </tr>
 <tr class="even">
@@ -178,36 +179,37 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>3</td>
 <td>Ephemerides (SPK)</td>
-<td><em>coming soon</em></td>
+<td><a href="./slides/03_spk.html">Session 3: Ephemerides (SPK)</a></td>
 <td><em>coming soon</em></td>
 </tr>
 <tr class="even">
 <td>4</td>
 <td>Rotations and reference frames</td>
-<td><em>coming soon</em></td>
+<td><a href="./slides/04_frames.html">Session 4: Rotations and reference frames</a> <em>(draft placeholder)</em></td>
 <td><em>coming soon</em></td>
 </tr>
 <tr class="odd">
 <td>5</td>
 <td>Attitude and instruments (CK, FK, IK)</td>
-<td><em>coming soon</em></td>
+<td><a href="./slides/05_attitude.html">Session 5: Attitude and instruments</a> <em>(draft placeholder)</em></td>
 <td><em>coming soon</em></td>
 </tr>
 <tr class="even">
 <td>6</td>
 <td>Derived geometry and event finding</td>
-<td><em>coming soon</em></td>
+<td><a href="./slides/06_geometry.html">Session 6: Derived geometry and event finding</a> <em>(draft placeholder)</em></td>
 <td><em>coming soon</em></td>
 </tr>
 <tr class="odd">
 <td>7</td>
 <td>Making kernels (advanced, optional)</td>
-<td><em>coming soon</em></td>
+<td><a href="./slides/07_making_kernels.html">Session 7: Making kernels</a> <em>(draft placeholder)</em></td>
 <td><em>coming soon</em></td>
 </tr>
 </tbody>
 </table>
 <p>Notebooks open in Google Colab (sign in with a Google account). To run without an account, use <a href="https://mybinder.org/v2/gh/lasp/spice-tutorials/main?labpath=notebooks">Binder</a>, or clone the repo and <code>pip install -r requirements.txt</code>.</p>
+<p><em>Much of this material was drafted with help from an AI assistant and then reviewed by the facilitator; NAIF’s own documentation is the authority if anything disagrees. Spotted an error or have a suggestion? Please <a href="https://github.com/lasp/spice-tutorials/issues">open a GitHub issue</a>.</em></p>
 
 
 
