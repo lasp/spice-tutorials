@@ -15,6 +15,8 @@ Seven sessions take developers from "what is a kernel" to computing instrument g
 - **Primer vs. NAIF:** decks cover the *why*, the mental model, LASP and MAVEN context, and traps seen in practice; NAIF covers the *how* and the full detail. A slide that only restates a NAIF slide becomes a pointer to it instead.
 - **Running example:** MAVEN, a LASP-operated mission with public kernels (SCLK, SPK, CK, FK, IK) on the NAIF server. Using one real spacecraft throughout ties the abstractions to data people recognize.
 - **Existing LASP material reused:** an internal 2026 LASP *Time* presentation (Bershenyi/Moffatt) covering time history, UTC vs. TAI, spacecraft clock drift and the piecewise-linear SCLK model. It anchors Session 2.
+- **Use of AI:** much of this material (primer decks, notebooks, this course plan) was drafted with help from an AI assistant (Anthropic's Claude), then reviewed and edited by the facilitator. Mistakes can still slip through, so treat NAIF's own tutorials and Required Reading as the authority, and check anything that looks off against them.
+- **Help improve these tutorials:** if you spot an error, find something confusing, or have a suggestion, please [open a GitHub issue](https://github.com/lasp/spice-tutorials/issues). Feedback from each session goes straight into the next revision.
 
 ## Course at a glance
 
@@ -22,7 +24,7 @@ Seven sessions take developers from "what is a kernel" to computing instrument g
 |---|---|---|---|---|
 | 1 | SPICE architecture and kernels | 03, 05 (slides 4, 7–9), 06, 08, 12, 13, 14 | The observation-geometry problem; why ancillary data live in files | `01_kernels_and_ids` |
 | 2 | Time | 04 (slides 4–13), 15, 16; Time Required Reading; SCLK Required Reading | Atomic vs. solar time, relativity and TDB, how spacecraft clocks tick, drift and get correlated | `02_time_and_sclk` |
-| 3 | Ephemerides | 04 (slides 25, 28–40), 18; Aberration Corrections Required Reading | State vectors, orbits as interpolated data, light-time and stellar aberration | `03_spk_ephemeris` |
+| 3 | Ephemerides | 04 (slides 25, 28–40), 18 (slides 1–56, 58–68); optional Aberration Corrections Required Reading | State vectors, SPK segments and coverage, light-time and stellar aberration | `03_spk_ephemeris` |
 | 4 | Rotations and reference frames | 04 (slides 14–21, 26–27), 05 (slides 12–13), 17, 21 | Rotation matrices, quaternions and their conventions, frame trees | `04_rotations_and_frames` |
 | 5 | Attitude and instruments | 05 (slide 15), 20, 22, 25, 26; revisit 04 (slides 15–16) | How attitude is measured on board; rigid-body transforms; structure and instrument frames | `05_ck_fk_ik` |
 | 6 | Derived geometry and event finding | 04 (slides 22–24), 27, 29, 30, 32, 33, 37 | Surface geometry, illumination, search over time windows | `06_geometry_finder` |
@@ -123,18 +125,15 @@ Goal: participants can explain why an SCLK kernel exists before they ever open o
 
 Goal: participants understand an SPK as interpolated trajectory data with a center-of-motion chain, can check what a delivered SPK actually covers, and know when aberration corrections matter.
 
-**Primer deck:** [Session 3: Ephemerides](slides/03_spk.qmd) *(draft placeholder)*
+**Primer deck:** [Session 3: Ephemerides](slides/03_spk.qmd) — "Spacecraft position and velocity (state)"
 
-- State vectors: position + velocity of a target relative to a center, in a frame, at a time; most bugs come from getting one of the four implicitly wrong.
-- Where trajectories come from (radiometric tracking, orbit fits, DE440) and how they are stored (Chebyshev, Hermite/Lagrange, TLEs).
-- The center chain and the "insufficient ephemeris data" error; segment priority (later-loaded wins), which lets predicts and reconstructions coexist.
-- Light-time and stellar aberration: `NONE` vs. `LT+S`, with sizes (Mars light is 3–22 minutes old).
+- Position as a vector from an observer to a target, in a reference frame, at a time; velocity as its rate of change in the same frame; together, the state. An SPK stores trajectories, the fitted output of orbit determination (reconstructions vs. predicts; DE440 for planets).
+- An SPK as a table of segments (target, center, frame, time span, type); types as discrete states plus Lagrange/Hermite interpolation, or Chebyshev coefficients, with a link to NAIF's list of SPK types.
+- Chaining segments across loaded files, and a planet-vs-barycenter gotcha (Mars 4 vs. 499 in `de440s.bsp`) that defines barycenters and links back to tutorial 06 (Session 1) for NAIF IDs.
+- Determining coverage with `spkobj`/`spkcov` (TDB, not UTC), using the end of MAVEN's reconstructions (2025-12-06) as the example; coverage priority (later-loaded wins), shown for both load orders of a predict and a reconstruction.
+- Light-time and stellar aberration corrections as values of the `abcorr` argument (`NONE`, `LT`, `LT+S`), their sizes for Mars from Earth, the DSN receive (`LT+S`) vs. transmit (`XLT+S`) example, and a which-correction table.
 
-::: {.callout-warning title="To do: move the NAIF ID slide here"}
-The "Names are a layer over integers" slide (live `bodn2c` table of NAIF IDs) is being cut from the Session 1 deck and belongs in the Session 3 deck. Reframe it around where users actually meet the integers: `spkcov`/`brief` coverage output, "insufficient ephemeris data" errors, and the Mars barycenter (4) vs. Mars (499) trap. Instrument IDs (`MAVEN_IUVS` = −202518, `INS-202518_*` IK keywords) get a brief mention in Session 5.
-:::
-
-**Reading:** tutorial 04 slides 25 (state vectors) and 28–40 (aberration corrections; skim the effect tables on 37–40), then 18 (SPK); Aberration Corrections Required Reading (intro and examples only). 42 (making an SPK) moves to Session 7.
+**Reading:** tutorial 04 slides 25 (state vectors) and 28–40 (aberration corrections; skim the effect tables on 37–40), then 18 (SPK) slides 1–56 plus backup slides 58–68 (SPK problems); optional: Aberration Corrections Required Reading (intro and examples). 42 (making an SPK) moves to Session 7.
 
 **Notebook `03_spk_ephemeris`**
 
@@ -149,6 +148,7 @@ The "Names are a layer over integers" slide (live `bodn2c` table of NAIF IDs) is
 
 - When should a science pipeline use `NONE` vs. `LT+S`? Who decides for your mission?
 - How would you detect that a predict SPK is still loaded over a reconstruction?
+- MAVEN's reconstructions end on 2025-12-06. What should your pipeline do with a request for a later time?
 
 ## Session 4: Rotations and reference frames
 
@@ -313,7 +313,7 @@ spice-tutorials/
 - [x] Draft notebook 01
 - [ ] Draft notebook 02; dry-run 01–02 with one volunteer
 - [ ] Draft notebooks 03–06, then 07 (advanced)
-- [ ] Write a primer deck per session, ending with a reading map (Sessions 1 and 2 done)
+- [ ] Write a primer deck per session, ending with a reading map (Sessions 1–3 done)
 - [ ] Write the Session 1 kickoff email (deck link, reading map, notebook 01, optional setup drop-in)
 - [ ] GitHub Actions workflow to publish the site to GitHub Pages
 

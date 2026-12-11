@@ -1,26 +1,406 @@
 ---
 title: "Session 3: Ephemerides (SPK)"
-subtitle: "Positions as data"
+subtitle: "Spacecraft position and velocity (state)"
 author: "LASP SPICE Tutorials"
 footer: "LASP SPICE Tutorials · Session 3: Ephemerides (SPK)"
 ---
 
-## Placeholder: planned content {.smaller .scrollable}
+```{python}
+#| label: setup
+import numpy as np
+import matplotlib.pyplot as plt
+import spiceypy as sp
+from IPython.display import Markdown
 
-::: {.small .muted}
-Draft deck. Each point below becomes one or more slides; the deck then ends with a reading map and "Before the next meeting" (see the course plan).
+sp.kclear()
+sp.furnsh("../kernels/naif0012.tls")   # leapseconds kernel (LSK)
+sp.furnsh("../kernels/de440s.bsp")     # generic planetary SPK
+
+plt.rcParams.update({
+    "figure.dpi": 150, "font.size": 11, "axes.spines.top": False,
+    "axes.spines.right": False, "axes.titlesize": 12,
+})
+BLUE, ORANGE, GREY = "#1f5fa8", "#d9822b", "#8a96a3"
+
+DATE = "2026-12-04"                      # fixed date for the live numbers in this deck
+ET0 = sp.str2et(f"{DATE}T00:00:00")
+```
+
+## Position and velocity {.smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+**Position**: a vector
+
+- **from** an observer **to** a target,
+- expressed **in** a reference frame,
+- **at** a time.
+
+**Velocity**: the rate of change of that position vector, expressed in the same frame, at the same time. In a rotating frame it includes the frame's rotation (Session 4).
+
+Position + velocity = **state**: 6 numbers.
+:::
+::: {.column width="50%"}
+```{python}
+#| echo: true
+state, lt = sp.spkezr(
+    "MARS BARYCENTER",  # target
+    ET0,                # time (ET, Session 2)
+    "J2000",            # reference frame
+    "NONE",             # aberration correction
+    "EARTH")            # observer
+print("position (km):  ", np.round(state[:3]))
+print("velocity (km/s):", np.round(state[3:], 3))
+```
+
+The fourth argument, the aberration correction, is the last part of today.
+:::
+::::
+
+::: notes
+Every SPK query names all of these explicitly; there is no "absolute" position. Frames get a whole session next time; today every call uses J2000. Computed live from de440s.bsp for 2026-12-04.
 :::
 
-- **State vectors.** Position + velocity relative to a center, in a frame, at a time. Every SPK query has all four parts; most bugs come from getting one implicitly wrong.
-- **Where trajectories come from.** Navigation teams fit orbits to radiometric tracking (range, Doppler, delta-DOR) and propagate forward; planetary ephemerides (DE440) are fits to decades of observations.
-- **Storing a trajectory.** Segments of Chebyshev polynomials (planets), Hermite or Lagrange interpolation of discrete states (spacecraft), or two-line elements (Earth orbiters). Accuracy vs. file size trade-offs.
-- **The center chain.** MAVEN relative to Mars barycenter, relative to the solar-system barycenter. SPICE walks the tree and adds vectors; a missing link is the classic "insufficient ephemeris data" error.
-- **Segment priority.** Later-loaded segments win, which is how predicts and reconstructions coexist.
-- **Light-time and stellar aberration.** Light from Mars is 3–22 minutes old. `LT+S` gives the apparent direction an instrument sees; `NONE` gives the geometric truth. Show the size: tens of arcseconds for stellar aberration, thousands of km of light-time displacement for planets.
+## Where trajectories come from
 
+An **SPK** stores trajectories: the state of a target relative to a center, in a frame, over a span of time.
 
-## Placeholder: NAIF IDs slide {.smaller}
+:::: {.columns}
+::: {.column width="50%"}
+**Spacecraft: navigation teams**
+
+- Fit an orbit to radiometric tracking: range, Doppler, delta-DOR
+- **Reconstruction**: the fit to past tracking
+- **Predict**: the fit propagated forward, for planning; its error grows with time
+- MAVEN's came from the JPL navigation team, via NAIF
+:::
+::: {.column width="50%"}
+**Planets: JPL's DE series**
+
+- Fit to a century of optical, radar, spacecraft-ranging and lunar-laser data
+- DE440 (2021): the current generic ephemeris
+- `de440s.bsp` is the 1849–2150 short version, 32 MB
+:::
+::::
 
 ::: {.callout}
-The "Names are a layer over integers" slide (live `bodn2c` table of NAIF IDs) is being cut from the Session 1 deck and belongs in the Session 3 deck. Reframe it around where users actually meet the integers: `spkcov`/`brief` coverage output, "insufficient ephemeris data" errors, and the Mars barycenter (4) vs. Mars (499) trap. Instrument IDs (`MAVEN_IUVS` = −202518, `INS-202518_*` IK keywords) get a brief mention in Session 5.
+An SPK is the *output* of someone's orbit determination. You are a consumer of their solution, with its accuracy, its version and its time span.
 :::
+
+::: notes
+For the data systems audience: we never compute orbits, we read other people's fits. The question to ask of any SPK is: who fit this, from what data, and is it a predict or a reconstruction? The comment area usually says (Session 1: kernels document themselves).
+:::
+
+## SPK: A table of segments {.smaller}
+
+```{python}
+rows = []
+handle = sp.dafopr("../kernels/de440s.bsp")
+sp.dafbfs(handle)
+while sp.daffna():
+    dc, ic = sp.dafus(sp.dafgs(), 2, 6)
+    target, center, frame, spktype = ic[:4]
+    rows.append(f"| {sp.bodc2n(target)} ({target}) | {sp.bodc2n(center)} ({center}) "
+                f"| {sp.frmnam(frame)} | {sp.timout(dc[0], 'YYYY-MON-DD')} | "
+                f"{sp.timout(dc[1], 'YYYY-MON-DD')} | {spktype} |")
+sp.dafcls(handle)
+show = rows[:3] + ["| ... | | | | | |"] + rows[-3:]
+Markdown(f"`de440s.bsp` holds {len(rows)} segments:\n\n"
+         "| Target | Center | Frame | Start | Stop | Type |\n|---|---|---|---|---|---|\n" + "\n".join(show))
+```
+
+- Each segment: one target, one center, one frame, one time span, and one **type**.
+- The type says what the segment stores and how to get a state *between* the stored times:
+  - **discrete states** at chosen times plus an interpolation rule: Lagrange (types 8, 9) or Hermite (12, 13). Hermite uses the stored velocities as well as positions.
+  - **polynomial coefficients** fitted over fixed intervals: Chebyshev, position only with velocity by differentiation (type 2, as here), or position and velocity (type 3).
+- Inside a segment's span you can ask for a state at *any* time. Readers never choose the type; SPICE evaluates all of them.
+
+::: {.small .muted}
+All types: [SPK Required Reading, Supported Data Types](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/spk.html#Supported%20Data%20Types){target="_blank" preview-link="false"}
+:::
+
+::: notes
+Read live from the segment descriptors, the same thing brief and spkcov read. Developer's model: a table keyed by (target, center, frame, start, stop); a query finds the segment that covers t and evaluates it. Spacecraft SPKs from navigation are usually discrete-state types; planetary ephemerides are Chebyshev.
+:::
+
+## Chaining segments {.smaller}
+
+```{mermaid}
+%%| fig-width: 10
+flowchart BT
+  MAVEN["MAVEN (−202)"] -->|"MAVEN orbit SPK"| MARS["MARS (499)"]
+  MARS -->|"mar097s.bsp"| MB["MARS BARYCENTER (4)"]
+  MB -->|"de440s.bsp"| SSB["SOLAR SYSTEM BARYCENTER (0)"]
+  EARTH["EARTH (399)"] -->|"de440s.bsp"| EB["EARTH BARYCENTER (3)"]
+  EB -->|"de440s.bsp"| SSB
+```
+
+- Each arrow is one segment, labeled with a file that provides it. No single file holds MAVEN relative to Earth.
+- To answer MAVEN-from-Earth at time *t*, SPICE finds the path through this tree and adds and subtracts the vectors. Every arrow on the path needs a loaded segment that covers *t*.
+
+::: notes
+This is the "chaining" section of NAIF tutorial 18 (slides 16–22), drawn for MAVEN. mar097s.bsp is the Mars satellite ephemeris NAIF keeps in the MAVEN spk folder; here it supplies the 499-to-4 link. The MAVEN orbit SPKs are Mars-centered; confirm the center with brief before relying on that.
+:::
+
+## Gotcha: planet or barycenter? {.smaller}
+
+A **barycenter** is the center of mass of a system of bodies. A planet with moons is two objects: its center (Mars = **499**) and its system barycenter (**4**). How far apart: Earth up to ~4 900 km, Jupiter ~220 km, Mars ~20 cm ([NAIF tutorial 18, slide 33](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/18_spk.pdf#page=33){target="_blank" preview-link="false"}).
+
+`de440s.bsp` has the barycenter for Mars and the outer planets, but not the planet center. Asking for `MARS` fails:
+
+```{python}
+#| echo: true
+try:
+    sp.spkpos("MARS", ET0, "J2000", "NONE", "EARTH")
+except sp.utils.exceptions.SpiceyError as err:
+    print(err.short)
+    print(err.long)
+```
+
+- The message names both IDs and the epoch (in TDB): enough to tell which link of the chain is missing. ID ranges: [NAIF tutorial 06](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/06_naif_ids.pdf){target="_blank" preview-link="false"} (Session 1 reading).
+- **Fix:** load an SPK that has 499 relative to 4 (for MAVEN, `mar097s.bsp`). Substituting the barycenter works for Mars but not as a habit: for Earth it would be a 4 900 km error.
+- The same error appears when a file doesn't cover the requested time. More causes: NAIF tutorial 18, backup slides 58–66.
+
+::: notes
+The standalone ID slide was dropped: tutorial 06 and notebook 01 cover IDs in Session 1. A light-time-corrected query can fail just inside a file's coverage, because the target is looked up at t − LT; that is in NAIF's backup slides.
+:::
+
+## Determining coverage of an SPK {.smaller}
+
+```{python}
+#| echo: true
+cov = sp.spkcov("../kernels/de440s.bsp", 4)          # coverage window for Mars barycenter
+for i in range(sp.wncard(cov)):
+    start, stop = sp.wnfetd(cov, i)
+    print(sp.timout(start, "YYYY-MON-DD HR:MN:SC ::TDB"), "→",
+          sp.timout(stop, "YYYY-MON-DD HR:MN:SC ::TDB"), "TDB")
+```
+
+:::: {.columns}
+::: {.column width="55%"}
+MAVEN's reconstructions on the NAIF server, one file per quarter:
+
+```text
+maven_orb_rec_250401_250701_v1.bsp
+maven_orb_rec_250701_251001_v1.bsp
+maven_orb_rec_251001_251206_v1.bsp   ← last one
+trj_orb_251206-760101_...bsp         2.1 GB, to 2076
+```
+:::
+::: {.column width="45%"}
+- `spkobj` lists the targets in a file; `spkcov` gives each target's coverage as a list of intervals. Gaps inside a file are possible.
+- File names *suggest* coverage; `spkcov` *measures* it.
+- `spkcov` and `brief` report **TDB**, not UTC (≈ 69 s apart).
+- The last reconstruction stops on **2025-12-06**, the day contact with MAVEN was lost. 😢
+:::
+::::
+
+::: notes
+This is the coverage check deferred from Session 1. Notebook 03 audits a set of MAVEN SPKs for gaps and tells predicts from reconstructions by reading their comments. MAVEN's mission was declared over in June 2026; the archive is now final, which makes it a stable teaching set. Check the purpose of the 2.1 GB trj_orb file in its label before describing it further.
+:::
+
+## Coverage priority {.smaller}
+
+```{python}
+#| fig-width: 10
+#| fig-height: 2.6
+def coverage_panel(ax, title, order):
+    spans = {"predict": ((0, 30), GREY), "reconstruct": ((0, 21), BLUE)}
+    labels = []
+    for y, name in enumerate(order):                 # load order, top to bottom
+        (t0, t1), color = spans[name]
+        ax.barh(y, t1 - t0, left=t0, color=color, height=0.55)
+        labels.append(f"{name} coverage\n(loaded {'first' if y == 0 else 'last'})")
+    (f0, f1), fc = spans[order[0]]; (l0, l1), lc = spans[order[1]]
+    ax.barh(2, f1 - f0, left=f0, color=fc, height=0.55)   # combined: last loaded on top
+    ax.barh(2, l1 - l0, left=l0, color=lc, height=0.55)
+    ax.set_yticks([0, 1, 2], labels + ["combined coverage"])
+    ax.invert_yaxis(); ax.set_xlabel("days"); ax.set_title(title)
+
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 2.6))
+coverage_panel(a1, "Reconstruct loaded last", ["predict", "reconstruct"])
+coverage_panel(a2, "Predict loaded last", ["reconstruct", "predict"])
+plt.tight_layout(); plt.show()
+```
+
+- When segments for the same target overlap in time, the one **loaded later** wins (within one file, the one later in the file). Center, frame and type don't matter. Same rule as the kernel pool in Session 1 ([deck 01](01_kernels.qmd#/the-kernel-pool-is-global-state)).
+- Left: the reconstruction is used where it exists and the predict fills in after it. Right: the predict hides the reconstruction completely, with no error.
+- LASP practice on EMM and IMAP: query a kernel database for the **minimal covering set** rather than loading everything, so there is less to overlap.
+
+::: notes
+Schematic, not real data. Discussion seed: how would you detect that a predict is still loaded over a reconstruction? One answer: spksfs tells you which segment SPICE actually selected for a target and time. Notebook 03, exercise 6, loads both orders and compares.
+:::
+
+## Light-time correction {.smaller}
+
+The fourth argument of `spkpos` and `spkezr`, `abcorr`, chooses which position you get:
+
+```python
+pos, lt = sp.spkpos("MARS BARYCENTER", et, "J2000", "NONE", "EARTH")   # geometric
+pos, lt = sp.spkpos("MARS BARYCENTER", et, "J2000", "LT",   "EARTH")   # light-time corrected
+```
+
+:::: {.columns}
+::: {.column width="45%"}
+- Light seen at time *t* left the target at *t* − τ, where τ is the one-way light time.
+- `abcorr="NONE"`: where the target **is** at *t*, the geometric position.
+- `abcorr="LT"`: where the target **was** when the light left, at *t* − τ. SPICE solves for τ (it depends on where the target was).
+- The second output, `lt`, is τ in seconds.
+:::
+::: {.column width="55%"}
+```{python}
+#| fig-width: 5.6
+#| fig-height: 3.0
+fig, ax = plt.subplots(figsize=(5.6, 3.0))
+obs = np.array([0.0, 0.0])
+then, now = np.array([1.3, 3.0]), np.array([4.5, 3.0])
+s = np.linspace(-0.3, 1.25, 50)
+path = then + np.outer(s, now - then)
+ax.plot(path[:, 0], path[:, 1], color=GREY, lw=1, ls=":")
+ax.annotate("", xy=then, xytext=obs, arrowprops=dict(arrowstyle="-", color=ORANGE, lw=1.5, ls="--"))
+ax.annotate("", xy=now, xytext=obs, arrowprops=dict(arrowstyle="->", color=BLUE, lw=1.8))
+ax.plot(*obs, "ko"); ax.plot(*then, "o", color=ORANGE); ax.plot(*now, "o", color=BLUE)
+ax.text(obs[0], obs[1] - 0.35, "observer at t", ha="center")
+ax.text(then[0], then[1] + 0.2, "target at t − τ\n(LT)", ha="center", va="bottom", color=ORANGE)
+ax.text(now[0], now[1] + 0.2, "target at t\n(NONE)", ha="center", va="bottom", color=BLUE)
+ax.text(0.5, 1.6, "light path,\ntakes τ", color=ORANGE, fontsize=9, ha="right")
+ax.text(2.9, 2.7, "target moves", color=GREY, fontsize=9, ha="center")
+ax.set_xlim(-0.6, 6.2); ax.set_ylim(-0.6, 4.4); ax.set_aspect("equal"); ax.axis("off")
+ax.set_title("Not to scale", fontsize=9, color=GREY)
+plt.tight_layout(); plt.show()
+```
+:::
+::::
+
+::: notes
+The same delay is in every telemetry time tag (Session 2): time correlation already used the SPK. Earth–Mars light time over 2024–2030 is plotted on the next-but-one slide.
+:::
+
+## Stellar aberration correction {.smaller}
+
+:::: {.columns}
+::: {.column width="45%"}
+- A moving observer sees incoming light tilted toward its direction of motion, like rain that seems to fall at an angle when you run.
+- The tilt is about *v*/*c*, where *v* is the observer's velocity relative to the solar-system barycenter: up to ~20″ for Earth (30 km/s).
+- `abcorr="LT+S"`: light time **and** stellar aberration. This is the **apparent** direction: where a camera on the observer sees the target.
+:::
+::: {.column width="55%"}
+```{python}
+#| fig-width: 5.6
+#| fig-height: 3.6
+fig, ax = plt.subplots(figsize=(5.6, 3.6))
+obs = np.array([0.0, 0.0])
+lt_dir = np.array([1.2, 3.2]); app_dir = np.array([2.2, 2.9])
+ax.annotate("", xy=lt_dir, xytext=obs, arrowprops=dict(arrowstyle="->", color=ORANGE, lw=1.8))
+ax.annotate("", xy=app_dir, xytext=obs, arrowprops=dict(arrowstyle="->", color=BLUE, lw=1.8))
+ax.annotate("", xy=(1.6, -0.25), xytext=(0, -0.25), arrowprops=dict(arrowstyle="->", color="k", lw=1.2))
+ax.plot(*obs, "ko")
+ax.text(lt_dir[0] - 0.1, lt_dir[1] + 0.1, "LT direction", color=ORANGE, ha="right")
+ax.text(app_dir[0] + 0.1, app_dir[1], "apparent\n(LT+S)", color=BLUE)
+ax.text(0.8, -0.6, "observer velocity v", ha="center")
+ax.text(1.45, 2.3, "≈ v/c", color=GREY)
+ax.set_xlim(-1.2, 4.2); ax.set_ylim(-0.9, 3.8); ax.set_aspect("equal"); ax.axis("off")
+ax.set_title("Not to scale", fontsize=9, color=GREY)
+plt.tight_layout(); plt.show()
+```
+:::
+::::
+
+::: notes
+SPICE uses the observer's velocity relative to the solar-system barycenter, not relative to the target. So a Mars orbiter has Mars's ~24 km/s heliocentric velocity, not just its ~4 km/s orbital speed. The rain analogy is the standard one for aberration.
+:::
+
+## How big are the corrections? {.smaller}
+
+```{python}
+def ang(a, b):
+    return np.degrees(sp.vsep(a, b)) * 3600   # arcseconds
+
+p = {c: sp.spkpos("MARS BARYCENTER", ET0, "J2000", c, "EARTH")[0] for c in ["NONE", "LT", "LT+S"]}
+rows = [
+    ("`LT` vs `NONE`", f"{ang(p['NONE'], p['LT']):.0f}″", f"{np.linalg.norm(p['NONE'] - p['LT']):,.0f} km"),
+    ("`LT+S` vs `NONE`", f"{ang(p['NONE'], p['LT+S']):.0f}″", f"{np.linalg.norm(p['NONE'] - p['LT+S']):,.0f} km"),
+    ("`LT+S` vs `LT`", f"{ang(p['LT'], p['LT+S']):.0f}″", f"{np.linalg.norm(p['LT'] - p['LT+S']):,.0f} km"),
+]
+Markdown(f"Mars from Earth on {DATE}:\n\n"
+         "| Comparison | Angle | Displacement at Mars |\n|---|---|---|\n"
+         + "\n".join(f"| {a} | {b} | {c} |" for a, b, c in rows))
+```
+
+```{python}
+#| fig-width: 10
+#| fig-height: 2.1
+ets = np.linspace(sp.str2et("2024-01-01"), sp.str2et("2030-01-01"), 1500)
+owlt = np.array([sp.spkpos("MARS BARYCENTER", t, "J2000", "NONE", "EARTH")[1] for t in ets]) / 60
+years = 2024 + (ets - ets[0]) / (365.25 * 86400)
+fig, ax = plt.subplots(figsize=(10, 2.1))
+ax.plot(years, owlt, color=BLUE, lw=2)
+ax.set_ylabel("τ (min)")
+ax.set_title(f"Earth–Mars light time, 2024–2030: {owlt.min():.1f} to {owlt.max():.1f} minutes (de440s.bsp)")
+ax.grid(alpha=0.25)
+plt.tight_layout(); plt.show()
+```
+
+- Light time and stellar aberration shift the direction in different ways, so they can partly cancel, as they do here.
+- For an observer and target moving together, they nearly cancel: Mars seen from Mars Express is off by only 0.7–3″ with `LT+S` vs `NONE` (NAIF tutorial 04, slide 37).
+- A tangible case: a DSN dish *receiving* from a Mars orbiter points where the spacecraft **was** when the signal left, up to 20 minutes earlier (`LT+S`). To *transmit*, it points where the spacecraft **will be** when the signal arrives (`XLT+S`).
+
+::: notes
+Computed live for the deck date. For an orbiter looking at its own planet, the target and observer share the planet's heliocentric velocity, which is why the two corrections mostly cancel. The size that remains is still comparable to many instrument pixels.
+:::
+
+## Which correction?
+
+| You are computing | Use | Why |
+|---|---|---|
+| Where to point an instrument; what is in its field of view | `LT+S` | the direction light arrives from |
+| Where to aim a transmission or a command | `XLT+S` | where the target will be when the signal arrives |
+| Orbit plots, altitude, distance between bodies "now" | `NONE` | geometric truth at one instant |
+| Illumination and viewing angles on a surface | `LT+S` | the target as it looked when it emitted (Session 6) |
+| Very fast or very distant targets, high accuracy | `CN+S` | converged light time |
+
+::: {.callout}
+Choose the correction that matches what you are computing.
+:::
+
+::: notes
+Opinionated summary for this audience; the Aberration Corrections Required Reading is the authority. Discussion prompt for next meeting: who decides this for your mission, and is it written down anywhere?
+:::
+
+## In SpiceyPy (notebook 03)
+
+```python
+sp.furnsh(["naif0012.tls", "de440s.bsp", "mar097s.bsp",
+           "maven_orb_rec_251001_251206_v1.bsp"])
+
+state, lt = sp.spkezr("MAVEN", et, "J2000", "NONE", "MARS")    # 6-vector, km and km/s
+pos, lt   = sp.spkpos("MARS", et, "J2000", "LT+S", "MAVEN")     # apparent direction to Mars
+
+ids = sp.spkobj("maven_orb_rec_251001_251206_v1.bsp")           # which targets are inside?
+cov = sp.spkcov("maven_orb_rec_251001_251206_v1.bsp", -202)     # when?
+```
+
+::: {.small .muted}
+`spkobj` and `spkcov` read one file. To know what SPICE will actually use with many files loaded, check load order or ask with `spksfs`.
+:::
+
+## Reading map
+
+| Read | Look for | Notebook 03 |
+|---|---|---|
+| [04 Concepts](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/04_concepts.pdf){target="_blank" preview-link="false"} slides 25, 28–40 | state vectors; the predicted-vs-actual photo sequence (30–35); skim the effect tables on 37–40 | steps 1, 4 |
+| [18 SPK](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/18_spk.pdf){target="_blank" preview-link="false"} slides 1–56 | segments, chaining, priority (23); barycenters (32–33); `spkezr` arguments (42–43) | steps 1–3, 6 |
+| [18 SPK](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/Tutorials/pdf/individual_docs/18_spk.pdf){target="_blank" preview-link="false"} backup slides 58–68 | every way to get "insufficient ephemeris data"; don't mix planet ephemerides | step 5 |
+| Optional: [Aberration Corrections](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/abcorr.html){target="_blank" preview-link="false"} Required Reading | introduction and examples: reception vs transmission, when to use which | step 4 |
+
+## Before the next meeting
+
+**Read** the tutorials on the reading map, in that order.
+
+**Do** notebook `03_spk_ephemeris`: planet positions, MAVEN's orbit around Mars, coverage audits, aberration corrections, and segment priority.
+
+**Think about** (we open the next meeting with these):
+
+- When should a science pipeline use `NONE` vs. `LT+S`? Who decides for your mission?
+- How would you detect that a predict SPK is still loaded over a reconstruction?
+- MAVEN's reconstructions end on 2025-12-06. What should your pipeline do with a request for a later time?
