@@ -1,5 +1,5 @@
 ---
-title: "Session 7: Making kernels"
+title: "DRAFT · Session 7: Making kernels"
 subtitle: "Where kernels come from"
 author: "LASP SPICE Tutorials"
 footer: "LASP SPICE Tutorials · Session 7: Making kernels"

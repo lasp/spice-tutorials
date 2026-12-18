@@ -1,5 +1,5 @@
 ---
-title: "Session 6: Derived geometry and event finding"
+title: "DRAFT · Session 6: Derived geometry and event finding"
 subtitle: "From vectors to answers"
 author: "LASP SPICE Tutorials"
 footer: "LASP SPICE Tutorials · Session 6: Derived geometry and event finding"

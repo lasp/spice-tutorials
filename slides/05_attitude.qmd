@@ -1,5 +1,5 @@
 ---
-title: "Session 5: Attitude and instruments"
+title: "DRAFT · Session 5: Attitude and instruments"
 subtitle: "How a spacecraft knows where it points"
 author: "LASP SPICE Tutorials"
 footer: "LASP SPICE Tutorials · Session 5: Attitude and instruments"

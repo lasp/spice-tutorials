@@ -1,5 +1,5 @@
 ---
-title: "Session 4: Rotations and reference frames"
+title: "DRAFT · Session 4: Rotations and reference frames"
 subtitle: "The math of orientation"
 author: "LASP SPICE Tutorials"
 footer: "LASP SPICE Tutorials · Session 4: Rotations and reference frames"
