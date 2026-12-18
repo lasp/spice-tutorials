@@ -2,14 +2,14 @@
   {
     "objectID": "slides/07_making_kernels.html#placeholder-planned-content",
     "href": "slides/07_making_kernels.html#placeholder-planned-content",
-    "title": "Session 7: Making kernels",
+    "title": "DRAFT · Session 7: Making kernels",
     "section": "Placeholder: planned content",
     "text": "Placeholder: planned content\n\nDraft deck. Each point below becomes one or more slides; the deck then ends with a reading map and “Before the next meeting” (see the course plan).\n\n\nProduction pipelines. Tracking data → navigation solution → SPK; attitude telemetry → CK; time correlation → SCLK; alignment calibration → FK. Who owns each step for LASP missions vs. JPL navigation or the spacecraft vendor.\nDesign choices. SPK and CK types, interpolation degree, segment boundaries, and file size vs. accuracy.\nQuaternion conventions when writing CKs, revisiting Session 4.\nValidation and provenance. Comments as metadata, version and naming conventions, and checks such as spkdiff, frmdiff and ckbrief before a kernel enters a pipeline."
   },
   {
     "objectID": "slides/05_attitude.html#placeholder-planned-content",
     "href": "slides/05_attitude.html#placeholder-planned-content",
-    "title": "Session 5: Attitude and instruments",
+    "title": "DRAFT · Session 5: Attitude and instruments",
     "section": "Placeholder: planned content",
     "text": "Placeholder: planned content\n\nDraft deck. Each point below becomes one or more slides; the deck then ends with a reading map and “Before the next meeting” (see the course plan).\n\n\nSensors. Star trackers give absolute attitude (arcseconds) at a few Hz; gyros give rates at high cadence but drift; sun sensors and magnetometers give coarse vectors. On-board estimators (usually a Kalman filter) fuse them and output a quaternion in telemetry.\nControl. Reaction wheels and thrusters execute slews; the commanded profile (predict CK) differs from what happened (reconstructed CK).\nRigid-body transforms. A pose is rotation plus translation; robotics packs it into a 4×4 homogeneous matrix. SPICE splits it: translations live in SPKs (or are ignored for instrument offsets), rotations in CKs and FKs. Discuss when the instrument’s physical offset from the spacecraft center matters (rarely for remote sensing, sometimes for close flybys or in-situ instruments).\nThe structure chain. Inertial → spacecraft bus (CK) → articulating platform (CK) → instrument mount (fixed FK) → detector (IK geometry). Alignment calibrations update the fixed links.\nTime again. CK time tags are SCLK ticks, so Session 2 comes back: a wrong SCLK kernel silently mis-points every observation.\nCK practicalities. Discrete vs. continuous types, interpolation intervals, gaps, and the tolerance argument in ckgp."
   },
@@ -415,21 +415,21 @@
   {
     "objectID": "slides/04_frames.html#placeholder-planned-content",
     "href": "slides/04_frames.html#placeholder-planned-content",
-    "title": "Session 4: Rotations and reference frames",
+    "title": "DRAFT · Session 4: Rotations and reference frames",
     "section": "Placeholder: planned content",
     "text": "Placeholder: planned content\n\nDraft deck. Each point below becomes one or more slides; the deck then ends with a reading map and “Before the next meeting” (see the course plan).\n\n\nFrames as bases. A frame is an origin plus three orthonormal axes. A rotation matrix is orthogonal: its inverse is its transpose, det R = +1.\nPassive vs. active. SPICE’s pxform re-expresses a fixed vector in a new frame (passive); many libraries rotate the vector (active). Same matrix, opposite sign of angle: the most common source of bugs.\nComposition and the frame tree. R(A→C) = R(B→C) · R(A→B); SPICE chains inertial, body-fixed, spacecraft and instrument frames this way.\nQuaternions and their conventions. Four numbers, no singularities, cheap to compose; why telemetry and CKs use them. SPICE is scalar-first Hamilton; most attitude telemetry is scalar-last with the opposite rotation sense."
   },
   {
     "objectID": "slides/04_frames.html#appendix-placeholder-reference-topics",
     "href": "slides/04_frames.html#appendix-placeholder-reference-topics",
-    "title": "Session 4: Rotations and reference frames",
+    "title": "DRAFT · Session 4: Rotations and reference frames",
     "section": "Appendix placeholder: reference topics",
     "text": "Appendix placeholder: reference topics\nNot presented; for readers who want more.\n\nEuler angles and gimbal lock\nAxis-angle and Rodrigues’ formula\nSLERP and the q/−q double cover\nSPICE’s own active vs. passive routines (rotate/rotvec vs. axisar/vrotv)\nRotating states and the ω × r term behind sxform"
   },
   {
     "objectID": "slides/06_geometry.html#placeholder-planned-content",
     "href": "slides/06_geometry.html#placeholder-planned-content",
-    "title": "Session 6: Derived geometry and event finding",
+    "title": "DRAFT · Session 6: Derived geometry and event finding",
     "section": "Placeholder: planned content",
     "text": "Placeholder: planned content\n\nDraft deck. Each point below becomes one or more slides; the deck then ends with a reading map and “Before the next meeting” (see the course plan).\n\n\nShape models. Triaxial ellipsoids (PCK radii) vs. plate models (DSK); where each is good enough.\nSurface geometry. Sub-observer and sub-solar points, ray–surface intercepts, and the incidence, emission and phase angles every remote-sensing scientist asks for.\nSearching over time. GF treats geometry as a function of time and finds when a condition holds: root-finding with a step size you must choose. Too large a step misses short events.\nErrors as information. SPICE’s error subsystem, SpiceyError in Python, and reading a traceback to find the missing kernel.\nToolkit utilities as debugging tools: brief, ckbrief, chronos, spacit, spkdiff."
   }
