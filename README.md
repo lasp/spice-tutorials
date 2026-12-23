@@ -5,6 +5,8 @@ slide decks, guided NAIF readings and runnable Jupyter notebooks, using MAVEN as
 Developed at LASP for LASP SPICE Tutorials, a workshop series on NAIF SPICE for LASP
 developers (seven biweekly sessions).
 
+**Course site:** <https://lasp.github.io/spice-tutorials/> (course plan and slide decks)
+
 ## Contents
 
 | Path | What |
